@@ -1,0 +1,16 @@
+# 운영 환경 값 — 기본값과 다른 것만 적는다
+replicaCount: 4
+
+image:
+  tag: "1.0.0"
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    cpu: "2"
+    memory: 2Gi
+
+config:
+  LOG_LEVEL: warn

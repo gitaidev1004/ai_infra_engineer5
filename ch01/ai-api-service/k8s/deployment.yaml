@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-api
+  namespace: staging
+spec:
+  replicas: 3               # 몇 칸을 띄울 것인가
+  revisionHistoryLimit: 5   # 되돌릴 수 있는 이전 버전 수
+  selector:
+    matchLabels:
+      app: ai-api
+  strategy:                 # 바꿀 때의 방식
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1           # 한 번에 더 띄울 수 있는 칸 수
+      maxUnavailable: 0     # 한 번에 줄어도 되는 칸 수
+  template:
+    metadata:
+      labels:
+        app: ai-api
+    spec:
+      containers:
+        - name: ai-api
+          image: ghcr.io/my-team/ai-api-service:1.0.3
+          ports:
+            - containerPort: 8000
+          env:
+            - name: APP_ENV
+              value: staging
+            - name: MODEL_VERSION
+              value: 1.0.3
+            - name: AI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: ai-api-secret
+                  key: api-key
+          resources:
+            requests:       # 최소한 확보할 자원
+              cpu: 200m
+              memory: 512Mi
+            limits:         # 넘을 수 없는 한도
+              cpu: "1"
+              memory: 1Gi
+          startupProbe:     # 처음 뜰 때 오래 걸리는 경우
+            httpGet: { path: /healthz, port: 8000 }
+            failureThreshold: 30
+            periodSeconds: 10
+          readinessProbe:   # 요청을 받을 준비가 되었는가
+            httpGet: { path: /healthz, port: 8000 }
+            periodSeconds: 10
+          livenessProbe:    # 살아 있는가 (죽었으면 재시작)
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 30

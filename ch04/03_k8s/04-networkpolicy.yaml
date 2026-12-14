@@ -1,0 +1,51 @@
+# ── 1) 기본 거부: 들어오고 나가는 것을 모두 막는다 ──────────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny-all, namespace: ai-sec}
+spec:
+  podSelector: {}            # 빈 선택자 = 이 네임스페이스의 모든 파드
+  policyTypes: [Ingress, Egress]
+  # 아래에 규칙이 없다 = 아무것도 허용하지 않는다
+---
+# ── 2) DNS 는 열어 준다 (이름 풀이가 막히면 전부 멈춘다) ────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: allow-dns, namespace: ai-sec}
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+          podSelector:
+            matchLabels: {k8s-app: kube-dns}
+      ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
+---
+# ── 3) ai-api 로 들어오는 길: Ingress 컨트롤러에서만 ────────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: allow-ingress-to-api, namespace: ai-sec}
+spec:
+  podSelector:
+    matchLabels: {app: ai-api}   # 이 정책이 적용될 대상
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: ingress-nginx}
+      ports: [{protocol: TCP, port: 8000}]
+---
+# ── 4) ai-api → model-server 만 허용 (나가는 쪽) ────────────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: allow-api-to-model, namespace: ai-sec}
+spec:
+  podSelector:
+    matchLabels: {app: ai-api}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: {app: model-server}
+      ports: [{protocol: TCP, port: 8080}]

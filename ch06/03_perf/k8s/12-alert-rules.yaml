@@ -1,0 +1,33 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: { name: vision-alerts, namespace: monitoring,
+            labels: { release: kube-prometheus-stack } }
+spec:
+  groups:
+    - name: vision-api.performance
+      interval: 30s
+      rules:
+        - alert: VisionAllPodsDown    # P1 : 전면 중단
+          expr: |
+            sum(kube_deployment_status_replicas_available{
+              deployment="vision-api"}) == 0
+          for: 1m
+          labels: { severity: P1, service: vision-api }
+          annotations:
+            summary: "이미지 분류 API 전면 중단"
+            runbook: "docs/runbook-vision.md#p1"
+        - alert: VisionHighLatency    # P2 : 응답 지연
+          expr: |
+            histogram_quantile(0.95, sum(rate(
+              vision_latency_seconds_bucket{stage="total"}[5m]))
+              by (le)) > 1.2
+          for: 5m
+          labels: { severity: P2, service: vision-api }
+          annotations:
+            summary: "p95 응답시간 1.2초 초과"
+            runbook: "docs/runbook-vision.md#p2-latency"
+        - alert: VisionQueueBuildup   # P2 : 처리 적체
+          expr: sum(vision_inflight_requests) > 20
+          for: 3m
+          labels: { severity: P2, service: vision-api }
+          annotations: { summary: "처리 중 요청이 쌓이고 있다" }

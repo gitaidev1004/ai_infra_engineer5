@@ -1,0 +1,29 @@
+# GitHub Actions — 이미지 빌드 후 매니페스트 저장소 갱신
+name: build-and-update
+on:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 태그 값 만들기
+        id: tag
+        run: echo "value=1.0.0-${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
+      - name: 이미지 빌드와 업로드
+        run: |
+          IMAGE=ghcr.io/example/ai-api:${{ steps.tag.outputs.value }}
+          docker build -t "$IMAGE" . && docker push "$IMAGE"
+      - name: 매니페스트 저장소 내려받기
+        uses: actions/checkout@v4
+        with:
+          repository: myname/ai-api-config
+          token: ${{ secrets.CONFIG_REPO_TOKEN }}
+          path: config
+      - name: dev 환경 태그 고치고 올리기
+        working-directory: config/overlays/dev
+        run: |
+          kustomize edit set image ghcr.io/example/ai-api=$IMAGE
+          cd ../..
+          git config user.name "ci-bot"
+          git commit -am "dev 태그 갱신" && git push

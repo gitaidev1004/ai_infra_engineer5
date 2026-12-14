@@ -1,0 +1,20 @@
+# 버전 관리 파일
+.git
+.gitignore
+
+# 가상환경과 캐시
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+
+# 시험 코드 (운영 이미지에는 넣지 않는다)
+tests
+
+# 문서와 설정
+README.md
+.github
+k8s
+
+# 비밀 값
+.env

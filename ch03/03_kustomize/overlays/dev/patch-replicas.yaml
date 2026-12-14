@@ -1,0 +1,7 @@
+# base의 Deployment에서 replicas만 바꾸는 조각
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-api
+spec:
+  replicas: 1

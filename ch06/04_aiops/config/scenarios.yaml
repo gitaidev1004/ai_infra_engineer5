@@ -1,0 +1,39 @@
+# 장애 시나리오 정의 — 증상, 판정 조건, 자동 조치를 한곳에 적는다
+version: 1
+defaults:
+  cooldown_sec: 600    # 같은 대상에 조치한 뒤 쉬는 시간
+  confirm_count: 3     # 몇 번 연속 이상이어야 확정인가
+  max_attempts: 2      # 자동 조치를 몇 번까지 시도하는가
+scenarios:
+  - code: SYM-A
+    name: 가용 파드 수 감소
+    severity: P1
+    compare: lt         # lt = 기준보다 작으면 이상
+    threshold: 2
+    action: restart
+    query: sum(kube_deployment_status_replicas_available{deployment="vision-api"})
+  - code: SYM-B
+    name: 반복 재시작
+    severity: P2
+    compare: gt
+    threshold: 3
+    action: escalate    # 재시작이 원인일 때 재시작은 답이 아니다
+    query: sum(increase(kube_pod_container_status_restarts_total[10m]))
+  - code: SYM-C
+    name: 응답 지연
+    severity: P2
+    compare: gt
+    threshold: 1.2
+    action: scale_up
+    query: >-
+      histogram_quantile(0.95,
+        sum(rate(vision_latency_seconds_bucket[5m])) by (le))
+  # SYM-D 큐 적체 (avg(vision_queue_depth) > 20, scale_up),
+  # SYM-E 오류율 상승 (오류 비율 > 0.05, rollback),
+  # SYM-F 요청 정적 (처리율 < 0.01, escalate) 도 같은 모양으로 이어 적는다.
+actions:
+  restart:  { kind: rollout_restart, target: deployment/vision-api }
+  scale_up: { kind: scale, target: deployment/vision-api,
+              step: 1, max_replicas: 4 }
+  rollback: { kind: rollout_undo, target: deployment/vision-api }
+  escalate: { kind: notify_human, severity: P1 }

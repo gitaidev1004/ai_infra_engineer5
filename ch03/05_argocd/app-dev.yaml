@@ -1,0 +1,26 @@
+# 개발 환경 Application
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ai-api-dev
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  # 어디서 가져오나
+  source:
+    repoURL: https://github.com/myname/ai-api-config.git
+    targetRevision: main
+    path: overlays/dev
+  # 어디에 넣나
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ai-dev
+  # 어떻게 맞추나
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

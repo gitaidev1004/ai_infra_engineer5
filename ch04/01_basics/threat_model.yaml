@@ -1,0 +1,41 @@
+# AI 챗봇 서비스 위협 모델
+# 작성 2026-03-02 / 갱신: 분기 1회 또는 구조 변경 시
+service: ai-chatbot
+
+components:                  # 자료가 지나가는 구성 요소
+  - {name: ingress,      exposure: public}    # 인터넷에 열림
+  - {name: ai-api,       exposure: cluster}   # 클러스터 안에서만
+  - {name: model-server, exposure: cluster}
+
+trust_boundaries:            # 주인이 바뀌는 지점 = 검사 자리
+  - {id: TB1, between: [internet, ingress],
+     note: 인증되지 않은 사용자가 처음 닿는 곳}
+  - {id: TB2, between: [ai-api, model-server],
+     note: 사용자 입력이 모델 지시문으로 바뀌는 곳}
+  - {id: TB3, between: [ai-api, external-llm],
+     note: 자료가 회사 밖으로 나가는 곳}
+
+threats:                     # 경계마다 여섯 질문의 답
+  - id: T1
+    boundary: TB1
+    category: 신원위장
+    description: 유출된 API 키로 남의 할당량을 사용
+    impact: high             # 피해 크기
+    likelihood: medium       # 일어날 가능성
+    mitigation: JWT 만료 15분 + 키 주기 교체
+    status: planned          # planned | done | accepted
+    owner: 홍길동
+    due: 2026-04-30
+  - {id: T2, boundary: TB1, category: 서비스거부,
+     description: 긴 입력을 반복 전송해 GPU 점유,
+     impact: high, likelihood: high, status: planned,
+     mitigation: 사용자별 분당 호출 제한과 입력 길이 제한,
+     owner: 김영희, due: 2026-04-15}
+  - {id: T3, boundary: TB2, category: 권한상승,
+     description: ai-api 파드가 전체 Secret 을 읽을 수 있음,
+     impact: high, likelihood: low, status: done,
+     mitigation: 네임스페이스 범위 Role 로 축소, owner: 홍길동}
+  - {id: T4, boundary: TB3, category: 정보유출,
+     description: 외부 LLM 호출 시 개인정보가 함께 전송,
+     impact: high, likelihood: medium, status: planned,
+     mitigation: 전송 전 가림 처리와 전송 기록 보관, owner: 김영희}

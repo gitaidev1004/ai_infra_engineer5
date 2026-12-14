@@ -1,0 +1,24 @@
+# API 서버 감사 정책 — 위에서부터 보고 처음 맞는 규칙이 적용된다
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages: [RequestReceived]   # 양을 줄인다
+rules:
+  # 1) 잡음 제거: 상태 확인 요청은 남기지 않는다
+  - level: None
+    nonResourceURLs: ["/healthz*", "/readyz*", "/livez*", "/metrics"]
+  # 2) 민감 자원은 요약만 (본문을 남기면 값이 샐 위험이 있다)
+  - level: Metadata
+    resources:
+      - {group: "", resources: ["secrets", "configmaps"]}
+  # 3) 권한 변경과 파드 접속은 본문까지 남긴다
+  - level: RequestResponse
+    resources:
+      - group: "rbac.authorization.k8s.io"
+        resources: ["roles", "rolebindings",
+                    "clusterroles", "clusterrolebindings"]
+      - group: ""
+        resources: ["pods/exec", "pods/attach", "pods/portforward"]
+  # 4) 만들고 고치고 지우는 것은 본문까지, 나머지는 요약만
+  - level: RequestResponse
+    verbs: ["create", "update", "patch", "delete"]
+  - level: Metadata

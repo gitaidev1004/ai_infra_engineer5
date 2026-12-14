@@ -1,0 +1,14 @@
+# probes.yaml 의 template.spec 아래에 끼워 넣는 조각
+spec:
+  # SIGTERM 이후 최대 60초까지 기다렸다가 강제 종료한다
+  terminationGracePeriodSeconds: 60
+  containers:
+    - name: api
+      env:
+        - {name: MODEL_LOAD_SEC, value: "20"}
+        - {name: INFER_SEC, value: "2"}     # 추론 한 건에 2초
+      lifecycle:
+        preStop:
+          exec:
+            # SIGTERM 전에 5초를 벌어 전파를 기다린다
+            command: ["sleep", "5"]

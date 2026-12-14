@@ -1,0 +1,23 @@
+# Helm 차트를 쓰는 Application
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ai-api-dev-helm
+  namespace: argocd
+spec:
+  source:
+    repoURL: https://github.com/myname/ai-api-config.git
+    targetRevision: main
+    path: ai-api-chart
+    helm:
+      releaseName: ai-dev
+      valueFiles:
+        - values.yaml
+        - values-dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ai-dev-helm
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - CreateNamespace=true

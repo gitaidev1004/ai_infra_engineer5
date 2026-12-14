@@ -1,0 +1,26 @@
+# 운영 환경 — Helm 차트 기반
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ai-api-prod-helm
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/myname/ai-api-config.git
+    targetRevision: main
+    path: ai-api-chart
+    helm:
+      releaseName: ai-prod
+      valueFiles:
+        - values.yaml
+        - values-prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ai-prod-helm
+  # 운영이므로 automated를 적지 않는다 (수동 동기화)
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+  revisionHistoryLimit: 20

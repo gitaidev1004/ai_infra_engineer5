@@ -1,0 +1,30 @@
+# 세 환경의 Application을 한 번에 만든다
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: ai-api-envs
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            namespace: ai-dev
+          - env: prod
+            namespace: ai-prod
+  # 각 값으로 만들어 낼 Application의 틀
+  template:
+    metadata:
+      name: "ai-api-{{.env}}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/myname/ai-api-config.git
+        targetRevision: main
+        path: "overlays/{{.env}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.namespace}}"
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true

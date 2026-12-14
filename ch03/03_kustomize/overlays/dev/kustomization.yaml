@@ -1,0 +1,22 @@
+# 개발 환경 overlay
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# 이 환경의 리소스가 들어갈 네임스페이스와 이름 접두사
+namespace: ai-dev
+namePrefix: dev-
+resources:
+  - ../../base
+patches:
+  - path: patch-replicas.yaml
+# 이미지 태그를 한 줄로 바꾸는 간편 설정
+images:
+  - name: ghcr.io/example/ai-api
+    newTag: "1.0.0-dev"
+# ConfigMap의 값을 환경에 맞게 덮어쓰기
+configMapGenerator:
+  - name: ai-api-config
+    behavior: merge
+    literals:
+      - LOG_LEVEL=debug
+generatorOptions:
+  disableNameSuffixHash: true

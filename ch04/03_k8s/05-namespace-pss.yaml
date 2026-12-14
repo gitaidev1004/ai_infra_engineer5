@@ -1,0 +1,19 @@
+# Pod Security Standards 를 적용한 네임스페이스
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-sec
+  labels:
+    pod-security.kubernetes.io/enforce: restricted   # 위반하면 거부
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted     # 로그에 남김
+    pod-security.kubernetes.io/warn: restricted      # 경고 표시
+---
+# 기존 서비스를 옮기는 중인 네임스페이스 — 차단은 느슨하게
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-legacy
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted

@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ai-api}
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: ai-api}
+  template:
+    metadata:
+      labels: {app: ai-api}
+    spec:
+      containers:
+        - name: api
+          image: ai-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8000}]
+          env: [{name: MODEL_LOAD_SEC, value: "20"}]
+          # 1) 시작이 끝났는지만 본다. 통과하면 더 검사하지 않는다
+          startupProbe:
+            httpGet: {path: /readyz, port: 8000}
+            periodSeconds: 5
+            failureThreshold: 24     # 5초 x 24회 = 최대 120초
+          # 2) 요청을 받을 수 있는지 — 민감하게
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8000}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3      # 15초 실패하면 목록에서 뺀다
+          # 3) 살아 있는지 — 둔하게
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6      # 60초 실패해야 재시작한다
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits:   {cpu: 500m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ai-api-svc}
+spec:
+  selector: {app: ai-api}
+  ports: [{name: http, port: 8000, targetPort: 8000}]

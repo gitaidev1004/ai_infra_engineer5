@@ -1,0 +1,21 @@
+# 운영 환경 — 큰 모델, 넉넉한 자원
+replicaCount: 4
+image:
+  tag: "1.0.0"
+resources:
+  requests:
+    cpu: "1"
+    memory: 2Gi
+  limits:
+    cpu: "2"
+    memory: 4Gi
+# 큰 모델은 적재에 더 오래 걸린다 (최대 10분)
+startupProbe:
+  enabled: true
+  path: /healthz
+  periodSeconds: 10
+  failureThreshold: 60
+terminationGracePeriodSeconds: 120
+config:
+  MODEL_NAME: sentiment-large
+  LOG_LEVEL: warn

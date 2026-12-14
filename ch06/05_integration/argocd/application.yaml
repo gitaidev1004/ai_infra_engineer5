@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ai-platform-prod
+  namespace: argocd
+  finalizers:
+    # Application 을 지울 때 만들어 둔 객체도 함께 지운다
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/example-org/ai-infra-manifests.git
+    targetRevision: main
+    path: k8s/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ai-serving
+  syncPolicy:
+    automated:
+      prune: true       # 저장소에서 지운 객체는 클러스터에서도 지운다
+      selfHeal: true    # 손으로 바꾼 것을 저장소 상태로 되돌린다
+      allowEmpty: false # 저장소가 비면 전부 지우는 사고를 막는다
+    retry: { limit: 3, backoff: { duration: 20s, factor: 2 } }
+  ignoreDifferences:
+    # 자동 증설이 바꾸는 값은 차이로 보지 않는다
+    - group: apps
+      kind: Deployment
+      jsonPointers: ["/spec/replicas"]

@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ai-api-ingress
+  namespace: ai-sec
+  annotations:
+    # HTTP 로 오면 HTTPS 로 되돌려 보낸다
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # 오래된 TLS 버전은 쓰지 않는다
+    nginx.ingress.kubernetes.io/ssl-protocols: "TLSv1.2 TLSv1.3"
+    # 긴 입력으로 자원을 소모하는 것을 막고, 입구에서 1차 제한을 건다
+    nginx.ingress.kubernetes.io/proxy-body-size: "1m"
+    nginx.ingress.kubernetes.io/limit-rpm: "120"
+    # 브라우저에 보안 지시를 함께 내려보낸다
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "X-Frame-Options: DENY";
+spec:
+  ingressClassName: nginx
+  tls:                       # 어떤 이름에 어떤 인증서를 쓸지
+    - {hosts: [ai.local], secretName: ai-tls}
+  rules:
+    - host: ai.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: ai-api, port: {number: 8000}}

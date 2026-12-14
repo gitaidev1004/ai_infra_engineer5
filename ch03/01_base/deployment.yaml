@@ -1,0 +1,40 @@
+# AI 추론 API를 띄우는 Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-api
+  labels:
+    app: ai-api
+spec:
+  # 기본값은 1개. 환경별로 overlay에서 바꾼다.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ai-api
+  template:
+    metadata:
+      labels:
+        app: ai-api
+    spec:
+      containers:
+        - name: ai-api
+          image: ghcr.io/example/ai-api:1.0.0
+          ports:
+            - containerPort: 8000
+              name: http
+          # ConfigMap의 모든 키를 환경 변수로 가져온다
+          envFrom:
+            - configMapRef:
+                name: ai-api-config
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10

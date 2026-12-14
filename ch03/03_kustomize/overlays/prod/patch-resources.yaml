@@ -1,0 +1,18 @@
+# 운영 환경에서만 개수와 자원 요구량을 올린다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-api
+spec:
+  replicas: 4
+  template:
+    spec:
+      containers:
+        - name: ai-api
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2"
+              memory: "2Gi"

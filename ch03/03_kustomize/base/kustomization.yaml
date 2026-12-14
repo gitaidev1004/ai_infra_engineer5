@@ -1,0 +1,15 @@
+# base 폴더에 어떤 파일이 들어 있는지 적는 목록표
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# 이 묶음에 포함할 매니페스트 파일들
+resources:
+  - deployment.yaml
+  - service.yaml
+  - configmap.yaml
+
+# 모든 리소스에 공통으로 붙일 꼬리표
+labels:
+  - includeSelectors: false
+    pairs:
+      app.kubernetes.io/name: ai-api

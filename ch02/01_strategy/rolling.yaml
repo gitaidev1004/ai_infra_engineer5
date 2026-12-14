@@ -1,0 +1,16 @@
+# recreate.yaml 을 복사해 spec 아래를 이렇게 바꾼다
+spec:
+  replicas: 4
+  minReadySeconds: 5            # Ready 뒤 5초는 더 지켜본다
+  progressDeadlineSeconds: 600  # 10분 안에 못 끝내면 실패
+  revisionHistoryLimit: 5       # 과거 5세대까지 보관
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1               # 4개 + 1개 = 최대 5개까지
+      maxUnavailable: 0         # 쓸 수 있는 파드는 늘 4개 이상
+  # 그리고 containers[0] 아래에 프로브를 추가한다
+  #   readinessProbe:
+  #     httpGet: {path: /healthz, port: 8000}
+  #     initialDelaySeconds: 3
+  #     periodSeconds: 3

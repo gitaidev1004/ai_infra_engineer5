@@ -1,0 +1,31 @@
+# AI API 가 쓸 최소 권한 — ai-sec 안에서만 유효하다
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ai-api-role
+  namespace: ai-sec
+  annotations:                     # 왜 필요한지 사람을 위해 남긴다
+    purpose: "설정 조회와 자기 파드 상태 확인"
+    reviewed-at: "2026-03-02"
+    owner: "홍길동"
+rules:
+  - apiGroups: [""]                   # 빈 문자열 = 코어 묶음
+    resources: ["configmaps"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["ai-api-secret"]  # 이 이름 하나만 허용
+    verbs: ["get"]                    # list 는 주지 않는다
+  - apiGroups: [""]
+    resources: ["pods", "pods/log"]   # 하위 자원은 슬래시로
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: ai-api-binding, namespace: ai-sec}
+roleRef:                  # 어떤 권한 목록인가 (나중에 못 바꾼다)
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ai-api-role
+subjects:                 # 누구에게 주는가
+  - {kind: ServiceAccount, name: ai-api-sa, namespace: ai-sec}

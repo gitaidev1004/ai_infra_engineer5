@@ -1,0 +1,19 @@
+# Argo CD 권한 설정
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+data:
+  # 로그인했지만 역할이 없는 사람의 기본 권한
+  policy.default: role:readonly
+
+  policy.csv: |
+    p, role:developer, applications, sync, default/ai-api-dev, allow
+    p, role:developer, applications, sync, default/ai-api-stg, allow
+    p, role:developer, applications, get, default/ai-api-prod, allow
+
+    p, role:operator, applications, *, default/*, allow
+
+    g, kim@example.com, role:developer
+    g, lee@example.com, role:operator

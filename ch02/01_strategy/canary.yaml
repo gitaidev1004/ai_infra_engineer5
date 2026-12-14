@@ -1,0 +1,26 @@
+# 안정 버전 — 파드 4개
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ai-api-stable}
+spec:
+  replicas: 4
+  selector:
+    matchLabels: {app: ai-api, track: stable}
+  template:
+    metadata:
+      labels: {app: ai-api, track: stable, version: "1.0"}
+    spec:
+      containers:
+        - {name: api, image: "ai-api:1.0", imagePullPolicy: IfNotPresent}
+---
+# 카나리 버전 — 위와 같고 track/이미지/replicas만 다르다
+#   name: ai-api-canary / replicas: 1
+#   track: canary / image: ai-api:1.1
+---
+# Service는 track을 보지 않는다 — 그래서 둘 다 받는다
+apiVersion: v1
+kind: Service
+metadata: {name: ai-api-svc}
+spec:
+  selector: {app: ai-api}      # track은 적지 않는다
+  ports: [{name: http, port: 8000, targetPort: 8000}]

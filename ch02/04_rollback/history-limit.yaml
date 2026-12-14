@@ -1,0 +1,12 @@
+# 앞의 Deployment에 아래 두 가지를 더한다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-api
+  annotations:
+    # 이 배포가 왜 일어났는지 기록한다
+    kubernetes.io/change-cause: "v1.1 - 응답에 model 필드 추가"
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5     # 과거 5세대까지 보관
+  # 나머지는 2.2절의 probes.yaml 과 같다

@@ -1,0 +1,23 @@
+# 모든 환경이 함께 쓰는 기본값
+replicaCount: 1
+image:
+  repository: ghcr.io/example/ai-api
+  # 비워 두면 Chart.yaml의 appVersion을 쓴다
+  tag: ""
+containerPort: 8000
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+# ConfigMap에 들어갈 설정값
+config:
+  MODEL_NAME: sentiment-small
+  LOG_LEVEL: info
+  MAX_BATCH_SIZE: "8"
+# 준비 상태 확인을 켤 것인가
+readinessProbe:
+  enabled: true
+  path: /healthz

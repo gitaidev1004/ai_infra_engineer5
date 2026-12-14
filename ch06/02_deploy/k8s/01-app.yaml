@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: Namespace
+metadata: { name: ai-serving }
+---
+apiVersion: v1
+kind: ResourceQuota        # 구역 전체가 쓸 수 있는 자원의 상한
+metadata: { name: ai-serving-quota, namespace: ai-serving }
+spec:
+  hard: { requests.cpu: "6", requests.memory: 12Gi, pods: "30" }
+---
+apiVersion: v1
+kind: ConfigMap            # 코드를 고치지 않고 동작을 바꾸는 값
+metadata: { name: sentiment-config, namespace: ai-serving }
+data: { MODEL_PATH: "/app/model.joblib", LOG_LEVEL: "INFO" }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: sentiment-api, namespace: ai-serving,
+            labels: { app: sentiment-api } }
+spec:
+  replicas: 3                 # 파드 3개를 항상 유지한다
+  revisionHistoryLimit: 5     # 되돌릴 수 있는 이전 판 5개
+  strategy:
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }  # 무중단 교체
+  selector:
+    matchLabels: { app: sentiment-api }
+  template:
+    metadata:
+      labels: { app: sentiment-api, tier: serving }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: api
+          image: sentiment-api:1.0.0
+          imagePullPolicy: IfNotPresent   # 로컬 적재 이미지를 쓴다
+          ports: [{ name: http, containerPort: 8000 }]
+          envFrom: [{ configMapRef: { name: sentiment-config } }]
+          resources:
+            requests: { cpu: 300m, memory: 384Mi }
+            limits:   { cpu: 1000m, memory: 768Mi }
+          startupProbe:       # 기동이 끝날 때까지 기다린다
+            httpGet: { path: /health, port: http }
+            periodSeconds: 2
+            failureThreshold: 15
+          readinessProbe:     # 요청을 받아도 되는가
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+          livenessProbe:      # 살아 있는가
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]

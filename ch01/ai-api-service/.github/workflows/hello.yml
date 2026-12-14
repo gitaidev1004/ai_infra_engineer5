@@ -1,0 +1,19 @@
+name: Hello
+
+# 언제 실행할 것인가
+on:
+  push:
+    branches: [main]
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 인사하기
+        run: echo "안녕하세요, GitHub Actions입니다"
+
+      - name: 정보 확인
+        run: |
+          echo "저장소: ${{ github.repository }}"
+          echo "브랜치: ${{ github.ref_name }}"
+          echo "커밋: ${{ github.sha }}"

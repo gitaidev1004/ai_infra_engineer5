@@ -1,0 +1,10 @@
+# 이 차트가 무엇인지 적는 이름표
+apiVersion: v2
+name: ai-api
+description: 감정 분석 추론 API를 배포하는 차트
+
+# 차트 자체의 버전 (설정 구조가 바뀌면 올린다)
+version: 0.1.0
+
+# 이 차트가 배포하는 앱의 버전
+appVersion: "1.0.0"

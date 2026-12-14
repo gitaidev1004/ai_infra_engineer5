@@ -1,0 +1,19 @@
+# 타 과정에서 인수한 AI 서비스 명세 — 모든 매니페스트의 근거 자료
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: service-spec, namespace: ai-serving }
+data:
+  sentiment.yaml: |
+    name: sentiment-api      # 서비스 이름
+    owner: text-course       # 넘긴 과정
+    port: 8000
+    health: /health
+    metrics: /metrics
+    warmup_seconds: 8        # 준비까지 걸리는 시간
+    latency_ms: { avg: 90, max: 350 }
+    resources:
+      requests: { cpu: 300m, memory: 384Mi }
+      limits:   { cpu: 1000m, memory: 768Mi }
+    replicas: 3
+    stateless: true
+  # vision.yaml, summary.yaml 도 같은 열쇠말로 이어 적는다.

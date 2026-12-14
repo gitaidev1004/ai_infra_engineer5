@@ -1,0 +1,63 @@
+name: CD
+
+on:
+  workflow_run:          # CI가 끝나면 이어서 실행한다
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:     # 사람이 직접 실행할 수도 있다
+
+jobs:
+  deploy-staging:
+    name: 검증 환경 배포
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: 저장소 코드 가져오기
+        uses: actions/checkout@v4
+
+      - name: 쿠버네티스 설정 파일 준비
+        run: |
+          mkdir -p "$HOME/.kube"
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+      - name: 새 이미지로 교체
+        run: |
+          kubectl -n staging set image deployment/ai-api \
+            ai-api=ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+      - name: 교체가 끝날 때까지 대기
+        run: kubectl -n staging rollout status deployment/ai-api --timeout=180s
+
+      - name: 배포 결과 검증
+        run: python scripts/verify_deploy.py https://staging.example.com
+
+  deploy-production:
+    name: 운영 환경 배포
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    environment: production   # 심사자를 지정하면 여기서 멈춘다
+    steps:
+      - name: 저장소 코드 가져오기
+        uses: actions/checkout@v4
+
+      - name: 쿠버네티스 설정 파일 준비
+        run: |
+          mkdir -p "$HOME/.kube"
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+      - name: 새 이미지로 교체
+        run: |
+          kubectl -n prod set image deployment/ai-api \
+            ai-api=ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+      - name: 교체가 끝날 때까지 대기
+        run: kubectl -n prod rollout status deployment/ai-api --timeout=300s
+
+      - name: 배포 결과 검증
+        run: python scripts/verify_deploy.py https://api.example.com
+
+      - name: 실패하면 이전 버전으로 되돌리기
+        if: failure()
+        run: kubectl -n prod rollout undo deployment/ai-api

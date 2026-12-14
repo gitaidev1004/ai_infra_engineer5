@@ -1,0 +1,40 @@
+# version-env.yaml 의 template.spec 을 이렇게 바꾼다
+spec:
+  volumes:
+    # 파드 안에서만 쓰는 임시 공간. 파드가 죽으면 사라진다
+    - name: model-cache
+      emptyDir: {sizeLimit: 4Gi}
+
+  initContainers:
+    # 본 컨테이너보다 먼저 실행되어 모델을 받아 둔다
+    - name: fetch-model
+      image: curlimages/curl:8.11.0
+      command:
+        - sh
+        - -c
+        - |
+          set -e
+          echo "모델 내려받기 시작: $MODEL_URL"
+          curl -fsSL -o /models/model.onnx "$MODEL_URL"
+          ls -lh /models/model.onnx
+      env:
+        - name: MODEL_URL
+          value: "http://model-store.default.svc.cluster.local/resnet-v7.onnx"
+      volumeMounts:
+        - {name: model-cache, mountPath: /models}
+
+  containers:
+    - name: api
+      image: ai-api:1.4
+      env:
+        - {name: MODEL_PATH,    value: "/models/model.onnx"}
+        - {name: MODEL_VERSION, value: "v7"}
+      volumeMounts:
+        - {name: model-cache, mountPath: /models, readOnly: true}
+      startupProbe:
+        httpGet: {path: /readyz, port: 8000}
+        periodSeconds: 10
+        failureThreshold: 30     # 최대 300초까지 기다린다
+      readinessProbe:
+        httpGet: {path: /readyz, port: 8000}
+        periodSeconds: 5

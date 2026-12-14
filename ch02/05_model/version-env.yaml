@@ -1,0 +1,30 @@
+# 두 버전 번호를 라벨과 환경변수 양쪽에 적어 둔다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-api
+  labels: {app: ai-api, app-version: "1.4", model-version: "v7"}
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: ai-api}
+  template:
+    metadata:
+      # 파드에도 붙여 두면 라벨로 조회할 수 있다
+      labels: {app: ai-api, app-version: "1.4", model-version: "v7"}
+    spec:
+      containers:
+        - name: api
+          image: ai-api:1.4
+          ports: [{containerPort: 8000}]
+          env:
+            - {name: APP_VERSION,   value: "1.4"}
+            - {name: MODEL_VERSION, value: "v7"}
+            - {name: MODEL_PATH,    value: "/models/resnet-v7.onnx"}
+            # 파드 이름도 환경변수로 받아 로그에 남긴다
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: {fieldPath: metadata.name}
+          resources:
+            requests: {cpu: 200m, memory: 1Gi}
+            limits:   {cpu: "1",  memory: 2Gi}

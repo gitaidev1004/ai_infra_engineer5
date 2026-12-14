@@ -1,0 +1,17 @@
+# 운영용 Service — selector의 color가 전환 스위치다
+apiVersion: v1
+kind: Service
+metadata: {name: ai-api-svc}
+spec:
+  selector:
+    app: ai-api
+    color: blue      # 이 한 줄을 green으로 바꾸면 전환된다
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+# 검증 전용 Service — 항상 green만 가리킨다
+apiVersion: v1
+kind: Service
+metadata: {name: ai-api-preview}
+spec:
+  selector: {app: ai-api, color: green}
+  ports: [{name: http, port: 8000, targetPort: 8000}]

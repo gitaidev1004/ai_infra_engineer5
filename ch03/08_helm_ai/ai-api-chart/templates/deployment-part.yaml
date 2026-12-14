@@ -1,0 +1,33 @@
+    spec:
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      {{- if .Values.modelDownload.enabled }}
+      volumes:
+        - name: model-cache
+          emptyDir:
+            sizeLimit: {{ .Values.modelDownload.cacheSize }}
+      initContainers:
+        - name: model-downloader
+          image: {{ .Values.modelDownload.image }}
+          command: ["sh", "-c", "curl -sfL $MODEL_URL -o /models/model.bin"]
+          volumeMounts:
+            - name: model-cache
+              mountPath: /models
+      {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          resources:
+            requests:
+              {{- toYaml .Values.resources.requests | nindent 14 }}
+            limits:
+              {{- toYaml .Values.resources.limits | nindent 14 }}
+              {{- if .Values.gpu.enabled }}
+              nvidia.com/gpu: {{ .Values.gpu.count }}
+              {{- end }}
+          {{- if .Values.startupProbe.enabled }}
+          startupProbe:
+            httpGet:
+              path: {{ .Values.startupProbe.path }}
+              port: http
+            failureThreshold: {{ .Values.startupProbe.failureThreshold }}
+          {{- end }}

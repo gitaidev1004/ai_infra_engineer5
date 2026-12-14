@@ -1,0 +1,1866 @@
+GitOps 기반 AI 인프라 설계 및 통합 프로젝트 (VOL.5) — 교재에 나오는 터미널 명령 모음
+============================================================
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> scp -r .\app\ deploy@10.0.1.21:/srv/ai-api/
+app/main.py                          100%  2410     1.2MB/s   00:00
+app/service.py                       100%  1832     0.9MB/s   00:00
+app/config.py                        100%   964     0.5MB/s   00:00
+
+PS D:\ai_infra> ssh deploy@10.0.1.21
+deploy@ai-prod-01:~$ sudo systemctl stop ai-api
+deploy@ai-prod-01:~$ sudo cp -r /srv/ai-api/app /opt/ai-api/
+deploy@ai-prod-01:~$ sudo systemctl start ai-api
+deploy@ai-prod-01:~$ sudo systemctl status ai-api
+● ai-api.service - AI API Service
+     Loaded: loaded (/etc/systemd/system/ai-api.service; enabled)
+     Active: active (running) since Mon 2026-03-09 14:22:31 KST; 3s ago
+   Main PID: 20431 (python3)
+
+[터미널(명령 프롬프트)]
+PS C:\Users\user> git --version
+git version 2.47.1.windows.1
+
+PS C:\Users\user> git config --global user.name "Hong Gildong"
+PS C:\Users\user> git config --global user.email "gildong@example.com"
+PS C:\Users\user> git config --global init.defaultBranch main
+PS C:\Users\user> git config --global core.autocrlf true
+
+PS C:\Users\user> git config --global --list
+user.name=Hong Gildong
+user.email=gildong@example.com
+init.defaultbranch=main
+core.autocrlf=true
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra\ch01\ai-api-service> git init
+Initialized empty Git repository in D:/ai_infra/ch01/ai-api-service/.git/
+
+PS D:\ai_infra\ch01\ai-api-service> git status
+On branch main
+No commits yet
+nothing to commit (create/copy files and use "git add" to track)
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> git status
+On branch main
+No commits yet
+
+Untracked files:
+        app/
+
+PS D:\...\ai-api-service> git add app/config.py
+
+PS D:\...\ai-api-service> git status
+Changes to be committed:
+        new file:   app/config.py
+
+PS D:\...\ai-api-service> git commit -m "feat: 설정 모듈 추가"
+[main (root-commit) 8f3a1c2] feat: 설정 모듈 추가
+ 1 file changed, 31 insertions(+)
+ create mode 100644 app/config.py
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> git log --oneline --graph
+* 4d9b7e1 (HEAD -> main) test: 설정 시험 추가
+* c21a86f feat: 상태 점검 함수 추가
+* b50e3d4 feat: 입력 검사 함수 추가
+* 8f3a1c2 feat: 설정 모듈 추가
+
+PS D:\...\ai-api-service> git log -1
+commit 4d9b7e13c08a52f9e7b4d0cb1a2f6e8d9c307b55 (HEAD -> main)
+Author: Hong Gildong <gildong@example.com>
+Date:   Mon Mar 9 15:04:22 2026 +0900
+
+    test: 설정 시험 추가
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> git branch
+* main
+
+PS D:\...\ai-api-service> git switch -c feature/health
+Switched to a new branch 'feature/health'
+
+PS D:\...\ai-api-service> git branch
+* feature/health
+  main
+
+PS D:\...\ai-api-service> git status
+On branch feature/health
+nothing to commit, working tree clean
+
+PS D:\...\ai-api-service> git switch main
+Switched to branch 'main'
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> git switch main
+Switched to branch 'main'
+
+PS D:\...\ai-api-service> git merge feature/health
+Updating c21a86f..9e4b2d7
+Fast-forward
+ app/service.py | 18 ++++++++++++++++++
+ tests/test_service.py | 12 ++++++++++++
+ 2 files changed, 30 insertions(+)
+
+PS D:\...\ai-api-service> git log --oneline -2
+* 9e4b2d7 (HEAD -> main, feature/health) test: 상태 점검 시험 추가
+* 7a1f5c3 feat: 상태 점검 함수 추가
+
+PS D:\...\ai-api-service> git branch -d feature/health
+Deleted branch feature/health (was 9e4b2d7).
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> git merge feature/tune
+Auto-merging app/config.py
+CONFLICT (content): Merge conflict in app/config.py
+Automatic merge failed; fix conflicts and then commit the result.
+
+PS D:\...\ai-api-service> git status
+On branch main
+You have unmerged paths.
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+        both modified:   app/config.py
+
+PS D:\...\ai-api-service> type app\config.py
+...
+<<<<<<< HEAD
+MAX_WORKERS = 4
+=======
+MAX_WORKERS = 8
+>>>>>>> feature/tune
+...
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> git add app/config.py
+
+PS D:\...\ai-api-service> git status
+On branch main
+All conflicts fixed but you are still merging.
+  (use "git commit" to conclude merge)
+
+PS D:\...\ai-api-service> git commit -m "merge: 작업자 수를 8로 통일"
+[main 5c8d9a0] merge: 작업자 수를 8로 통일
+
+PS D:\...\ai-api-service> git log --oneline --graph -5
+*   5c8d9a0 (HEAD -> main) merge: 작업자 수를 8로 통일
+|\
+| * 2b7e4f1 (feature/tune) tune: 작업자 수를 8로 올림
+* | 9e4b2d7 fix: 작업자 수를 4로 올림
+|/
+* c21a86f feat: 입력 검사 함수 추가
+
+[터미널(명령 프롬프트)]
+PS C:\Users\user> winget install --id GitHub.cli
+Successfully installed
+
+PS C:\Users\user> gh auth login
+? What account do you want to log into? GitHub.com
+? How would you like to authenticate GitHub CLI? Login with a web browser
+! First copy your one-time code: 7A2B-9F31
+Press Enter to open github.com in your browser...
+
+Authentication complete.
+Logged in as gildong-hong
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> git switch -c feature/health
+Switched to a new branch 'feature/health'
+
+PS D:\...\ai-api-service> git add .
+PS D:\...\ai-api-service> git commit -m "feat: 상태 점검 함수 추가"
+[feature/health 7a1f5c3] feat: 상태 점검 함수 추가
+ 2 files changed, 30 insertions(+)
+
+PS D:\...\ai-api-service> git push -u origin feature/health
+Writing objects: 100% (6/6), 1.21 KiB | 1.21 MiB/s, done.
+To https://github.com/gildong-hong/ai-api-service.git
+ * [new branch]      feature/health -> feature/health
+
+PS D:\...\ai-api-service> gh pr create --title "상태 점검 함수 추가" --body "healthz 응답을 만드는 함수와 시험을 추가했습니다."
+Creating pull request for feature/health into main in gildong-hong/ai-api-service
+
+https://github.com/gildong-hong/ai-api-service/pull/7
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> gh pr list
+#7  상태 점검 함수 추가       feature/health   about 10 minutes ago
+
+PS D:\...\ai-api-service> gh pr checks 7
+0 failing, 2 successful, 0 skipped, and 0 pending checks
+[OK]  CI / lint (pull_request)  Successful   42s
+[OK]  CI / test (pull_request)  Successful   1m18s
+
+PS D:\...\ai-api-service> gh pr merge 7 --squash --delete-branch
+Merged pull request #7 (상태 점검 함수 추가)
+Deleted branch feature/health and switched to branch main
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> gh repo create ai-api-service --public --source=. --remote=origin --push
+[OK] Created repository gildong-hong/ai-api-service on GitHub
+  https://github.com/gildong-hong/ai-api-service
+[OK] Added remote https://github.com/gildong-hong/ai-api-service.git
+Writing objects: 100% (14/14), 3.42 KiB | 1.71 MiB/s, done.
+ * [new branch]      main -> main
+[OK] Pushed commits to https://github.com/gildong-hong/ai-api-service.git
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> git push origin main
+Writing objects: 100% (3/3), 412 bytes | 412.00 KiB/s, done.
+remote: error: GH006: Protected branch update failed for refs/heads/main.
+remote: error: Changes must be made through a pull request.
+To https://github.com/gildong-hong/ai-api-service.git
+ ! [remote rejected] main -> main (protected branch hook declined)
+error: failed to push some refs to 'https://github.com/gildong-hong/ai-api-service.git'
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> python -m venv .venv
+
+PS D:\...\ai-api-service> .\.venv\Scripts\Activate.ps1
+(.venv) PS D:\...\ai-api-service> pip install -r requirements.txt
+Collecting fastapi==0.115.6
+...
+Successfully installed fastapi-0.115.6 pytest-8.3.4 ruff-0.8.4 ...
+
+(.venv) PS D:\...\ai-api-service> ruff check app tests
+app/service.py:2:1: F401 [*] `os` imported but unused
+Found 1 error.
+[*] 1 fixable with the `--fix` option.
+
+(.venv) PS D:\...\ai-api-service> ruff check --fix app tests
+Found 1 error (1 fixed, 0 remaining).
+
+(.venv) PS D:\...\ai-api-service> ruff check app tests
+All checks passed!
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\...\ai-api-service> pytest
+================= test session starts =================
+platform win32 -- Python 3.13.1, pytest-8.3.4, pluggy-1.5.0
+rootdir: D:\ai_infra\ch01\ai-api-service
+configfile: pyproject.toml
+testpaths: tests
+collected 12 items
+
+tests/test_config.py::test_default_env_is_dev PASSED        [  8%]
+tests/test_config.py::test_env_can_be_overridden PASSED     [ 16%]
+tests/test_config.py::test_summary_hides_api_key PASSED     [ 25%]
+tests/test_service.py::test_clean_prompt_removes_extra_space PASSED [ 33%]
+tests/test_service.py::test_validate_prompt_rejects_empty PASSED    [ 41%]
+tests/test_service.py::test_estimate_tokens[abcd-1] PASSED  [ 58%]
+tests/test_service.py::test_estimate_tokens[12345678-2] PASSED [ 83%]
+tests/test_service.py::test_health_status_is_ok PASSED      [100%]
+
+================== 12 passed in 0.08s =================
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> docker build -t ai-api:1.0.0 .
+[+] Building 48.2s (13/13) FINISHED
+ => [1/6] FROM docker.io/library/python:3.13-slim                9.8s
+ => [2/6] WORKDIR /app                                          0.1s
+ => [3/6] COPY requirements.txt .                               0.0s
+ => [4/6] RUN pip install --no-cache-dir -r requirements.txt    31.5s
+ => [5/6] COPY app ./app                                        0.1s
+ => [6/6] RUN useradd --create-home --shell /bin/bash appuser   0.6s
+ => exporting to image                                          4.5s
+
+PS D:\...\ai-api-service> docker images ai-api
+REPOSITORY   TAG      IMAGE ID       CREATED          SIZE
+ai-api       1.0.0    7c3b9e21af40   12 seconds ago   218MB
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> docker run -d --name ai-api-test -p 8000:8000 \
+    -e APP_ENV=dev -e MODEL_VERSION=1.0.0 ai-api:1.0.0
+a19f4c7b2e8d3016b5a9c2f7e0d4a68b135c9e2f74a0b8d1c36e5f90a2b4c7d81
+
+PS D:\...\ai-api-service> docker ps
+CONTAINER ID   IMAGE          STATUS         PORTS                    NAMES
+a19f4c7b2e8d   ai-api:1.0.0   Up 6 seconds   0.0.0.0:8000->8000/tcp   ai-api-test
+
+PS D:\...\ai-api-service> curl http://localhost:8000/healthz
+{"status":"ok","env":"dev","version":"1.0.0"}
+
+PS D:\...\ai-api-service> docker logs ai-api-test --tail 3
+INFO:     Started server process [1]
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+PS D:\...\ai-api-service> docker rm -f ai-api-test
+ai-api-test
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> $env:CR_PAT = "ghp_여기에_발급받은_토큰"
+
+PS D:\...\ai-api-service> $env:CR_PAT | docker login ghcr.io -u gildong-hong --password-stdin
+Login Succeeded
+
+PS D:\...\ai-api-service> docker tag ai-api:1.0.0 ghcr.io/gildong-hong/ai-api-service:1.0.0
+PS D:\...\ai-api-service> docker tag ai-api:1.0.0 ghcr.io/gildong-hong/ai-api-service:latest
+
+PS D:\...\ai-api-service> docker push ghcr.io/gildong-hong/ai-api-service:1.0.0
+4f1a2b3c5d6e: Pushed
+2c3d4e5f6a7b: Layer already exists
+1.0.0: digest: sha256:b71c0e3f8a2d... size: 1788
+
+[터미널(명령 프롬프트)]
+PS C:\Users\user> docker pull ghcr.io/gildong-hong/ai-api-service:1.0.0
+1.0.0: Pulling from gildong-hong/ai-api-service
+a2318d6c47ec: Pull complete
+Digest: sha256:b71c0e3f8a2d4e6b9c1f03a75d82e4b6c09f1a3d5e7b2c48f6a0d9e13b5c7f82
+Status: Downloaded newer image for ghcr.io/gildong-hong/ai-api-service:1.0.0
+
+PS C:\Users\user> docker history ghcr.io/gildong-hong/ai-api-service:1.0.0 --human
+IMAGE          CREATED         CREATED BY                      SIZE
+7c3b9e21af40   5 minutes ago   CMD ["uvicorn" "app.main:app"   0B
+<missing>      5 minutes ago   COPY app ./app                  8.21kB
+<missing>      6 minutes ago   RUN pip install --no-cache-dir  58.3MB
+<missing>      6 minutes ago   COPY requirements.txt .         131B
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> git add .github/workflows/hello.yml
+PS D:\...\ai-api-service> git commit -m "chore: 첫 워크플로 추가"
+PS D:\...\ai-api-service> git push
+
+PS D:\...\ai-api-service> gh run list --limit 1
+STATUS     TITLE                   WORKFLOW  BRANCH  ID         AGE
+completed  chore: 첫 워크플로 추가  Hello     main    13042118   12s
+
+PS D:\...\ai-api-service> gh run view 13042118 --log
+greet  인사하기  안녕하세요, GitHub Actions입니다
+greet  정보 확인  저장소: gildong-hong/ai-api-service
+greet  정보 확인  브랜치: main
+greet  정보 확인  커밋: 4d9b7e13c08a52f9e7b4d0cb1a2f6e8d9c307b55
+greet  Complete job  Job succeeded
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> gh secret set AI_API_KEY
+? Paste your secret: ********************************
+[OK] Set Actions secret AI_API_KEY for gildong-hong/ai-api-service
+
+PS D:\...\ai-api-service> gh secret set KUBE_CONFIG < kubeconfig.b64
+[OK] Set Actions secret KUBE_CONFIG for gildong-hong/ai-api-service
+
+PS D:\...\ai-api-service> gh secret list
+NAME          UPDATED
+AI_API_KEY    less than a minute ago
+KUBE_CONFIG   less than a minute ago
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> gh run list --workflow CI --limit 2
+completed  feat: 상태 점검 함수 추가   CI   main   13042477   2m
+failure    fix: 토큰 계산 수정         CI   main   13042310   18m
+
+PS D:\...\ai-api-service> gh run view 13042310 --log-failed
+test  pytest 실행  FAILED tests/test_service.py::test_estimate_tokens[abcd-1]
+test  pytest 실행  E       assert 2 == 1
+test  pytest 실행  E        +  where 2 = estimate_tokens('abcd')
+test  pytest 실행  ========== 1 failed, 11 passed in 0.11s ==========
+test  pytest 실행  ##[error]Process completed with exit code 1.
+
+[터미널(명령 프롬프트)]
+PS C:\Users\user> kubectl create namespace staging
+namespace/staging created
+
+PS C:\Users\user> kubectl create namespace prod
+namespace/prod created
+
+PS C:\Users\user> kubectl create secret generic ai-api-secret \
+    --from-literal=api-key=sk-demo-0001 -n staging
+secret/ai-api-secret created
+
+PS C:\Users\user> kubectl get namespace
+NAME        STATUS   AGE
+prod        Active   5s
+staging     Active   12s
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> kubectl apply -f k8s/deployment.yaml
+deployment.apps/ai-api created
+
+PS D:\...\ai-api-service> kubectl apply -f k8s/service.yaml
+service/ai-api created
+
+PS D:\...\ai-api-service> kubectl -n staging get pods
+NAME                      READY   STATUS    RESTARTS   AGE
+ai-api-7d5c88f9b4-2xq7k   1/1     Running   0          48s
+ai-api-7d5c88f9b4-9mzvt   1/1     Running   0          48s
+ai-api-7d5c88f9b4-pk3lw   1/1     Running   0          48s
+
+PS D:\...\ai-api-service> kubectl -n staging port-forward svc/ai-api 8080:80
+Forwarding from 127.0.0.1:8080 -> 8000
+
+PS C:\Users\user> curl http://localhost:8080/healthz
+{"status":"ok","env":"staging","version":"1.0.3"}
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> kubectl -n staging set image deployment/ai-api \
+    ai-api=ghcr.io/my-team/ai-api-service:1.0.4
+deployment.apps/ai-api image updated
+
+PS D:\...\ai-api-service> kubectl -n staging rollout status deployment/ai-api
+Waiting for rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for rollout to finish: 1 old replicas are pending termination...
+deployment "ai-api" successfully rolled out
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> gh run list --workflow CD --limit 1
+in_progress  feat: 토큰 계산 개선   CD   main   13045902   1m
+
+PS D:\...\ai-api-service> gh run view 13045902
+feat: 토큰 계산 개선 · CD #41
+Triggered via workflow_run about 1 minute ago
+
+JOBS
+[OK]  검증 환경 배포 in 1m02s
+*     운영 환경 배포 — Waiting for review (production)
+
+To approve: https://github.com/gildong-hong/ai-api-service/actions/runs/13045902
+
+[터미널(명령 프롬프트)]
+PS D:\...\ai-api-service> python scripts/verify_deploy.py http://localhost:8080 1.0.4
+[1/10] 아직 준비되지 않음: <urlopen error [Errno 111] Connection refused>
+[2/10] 아직 준비되지 않음: <urlopen error [Errno 111] Connection refused>
+[3/10] 응답 도착: {'status': 'ok', 'env': 'staging', 'version': '1.0.4'}
+검증 통과 — 버전 1.0.4, 환경 staging
+
+PS D:\...\ai-api-service> echo $LASTEXITCODE
+0
+
+PS D:\...\ai-api-service> python scripts/verify_deploy.py http://localhost:8080 1.0.5
+[1/10] 응답 도착: {'status': 'ok', 'env': 'staging', 'version': '1.0.4'}
+버전이 다르다: 1.0.4
+
+PS D:\...\ai-api-service> echo $LASTEXITCODE
+1
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl apply -f ch02/01_strategy/recreate.yaml
+deployment.apps/ai-api created
+PS D:\gitops_lab> kubectl set image deployment/ai-api api=ai-api:1.1
+deployment.apps/ai-api image updated
+(감시 창)
+ai-api-7c9d8f6b54-2xq9p   1/1   Terminating   0   2m10s
+ai-api-7c9d8f6b54-6tzlm   1/1   Terminating   0   2m10s
+ai-api-5f8b2c1a93-hq7rt   0/1   Pending       0   0s
+ai-api-5f8b2c1a93-hq7rt   1/1   Running       0   9s
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl expose deployment ai-api --port=8000 --name=ai-api-svc
+service/ai-api-svc exposed
+PS D:\gitops_lab> kubectl port-forward service/ai-api-svc 8000:8000
+(다른 창에서)
+PS D:\gitops_lab> python ch02/01_strategy/watch_downtime.py
+[  12.0s] 실패  코드=0
+성공 226회 / 실패 14회
+중단 구간 12.0s ~ 18.5s (약 7.0초)
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl apply -f ch02/01_strategy/rolling.yaml
+deployment.apps/ai-api configured
+PS D:\gitops_lab> kubectl set image deployment/ai-api api=ai-api:1.1
+deployment.apps/ai-api image updated
+(감시 창)
+ai-api-5f8b2c1a93-nd4jx   0/1   Pending       0   0s
+ai-api-5f8b2c1a93-nd4jx   1/1   Running       0   8s
+ai-api-7c9d8f6b54-2xq9p   1/1   Terminating   0   4m15s
+ai-api-5f8b2c1a93-wq8kz   1/1   Running       0   9s
+ai-api-7c9d8f6b54-6tzlm   1/1   Terminating   0   4m26s
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> python ch02/01_strategy/watch_downtime.py
+성공 240회 / 실패 0회
+중단 없음 — 무중단 배포 성공
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl get endpoints ai-api-svc
+ai-api-svc   10.244.0.21:8000,10.244.0.22:8000 + 2 more...   2m
+PS D:\gitops_lab> kubectl patch service ai-api-svc -p "{\"spec\":{\"selector\":{\"app\":\"ai-api\",\"color\":\"green\"}}}"
+service/ai-api-svc patched
+PS D:\gitops_lab> kubectl get endpoints ai-api-svc
+ai-api-svc   10.244.0.25:8000,10.244.0.26:8000 + 2 more...   2m
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl apply -f ch02/01_strategy/canary.yaml
+deployment.apps/ai-api-stable created
+PS D:\gitops_lab> kubectl scale deployment ai-api-canary --replicas=2
+deployment.apps/ai-api-canary scaled
+PS D:\gitops_lab> kubectl scale deployment ai-api-stable --replicas=3
+deployment.apps/ai-api-stable scaled
+PS D:\gitops_lab> for ($i=1; $i -le 5; $i++) { curl.exe -s http://127.0.0.1:8000/version }
+{"version":"1.0"}
+{"version":"1.0"}
+{"version":"1.1"}
+{"version":"1.0"}
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl delete deployment ai-api-stable ai-api-canary --ignore-not-found
+deployment.apps "ai-api-stable" deleted
+PS D:\gitops_lab> kubectl delete service ai-api-svc ai-api-preview --ignore-not-found
+service "ai-api-svc" deleted
+PS D:\gitops_lab> kubectl get all -l app=ai-api
+No resources found in default namespace.
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab\ch02\02_zero_downtime> docker build -t ai-api:1.0 .
+[+] Building 7.4s (9/9) FINISHED
+PS D:\gitops_lab\ch02\02_zero_downtime> docker build -t ai-api:1.1 .
+[+] Building 0.6s (9/9) FINISHED
+PS D:\gitops_lab\ch02\02_zero_downtime> minikube image load ai-api:1.0
+PS D:\gitops_lab\ch02\02_zero_downtime> minikube image ls | findstr ai-api
+docker.io/library/ai-api:1.1
+docker.io/library/ai-api:1.0
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl get pods -l app=ai-api
+ai-api-6b8f7d4c95-8nxkq   0/1     Running   0          12s
+PS D:\gitops_lab> kubectl get endpoints ai-api-svc
+ai-api-svc   <none>      12s
+(25초 뒤 다시 실행)
+PS D:\gitops_lab> kubectl get endpoints ai-api-svc
+ai-api-svc   10.244.0.41:8000,10.244.0.42:8000,10.244.0.43:8000   34s
+PS D:\gitops_lab> kubectl logs ai-api-6b8f7d4c95-8nxkq
+[model] 적재 완료 — 요청 받기 시작
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl get pods -l app=ai-api -w
+ai-api-9d7c5e2f81-4kqxr   0/1   Running   0            8s
+ai-api-9d7c5e2f81-4kqxr   0/1   Running   2 (3s ago)   31s
+ai-api-9d7c5e2f81-4kqxr   0/1   CrashLoopBackOff   3   58s
+PS D:\gitops_lab> kubectl describe pod ai-api-9d7c5e2f81-4kqxr
+Events:
+  Warning  Unhealthy  32s (x3 over 52s)  kubelet
+    Liveness probe failed: HTTP probe failed with statuscode: 503
+  Normal   Killing    32s  Container api failed liveness probe
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl logs -f ai-api-7f4a2b8c63-dm5pq
+[model] 적재 완료 — 요청 받기 시작
+[signal] SIGTERM 수신 — 새 요청을 거절한다
+[shutdown] 남은 요청 2건
+[shutdown] 정상 종료
+PS D:\gitops_lab> kubectl delete pod ai-api-7f4a2b8c63-dm5pq
+pod "ai-api-7f4a2b8c63-dm5pq" deleted
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl get endpointslices -l kubernetes.io/service-name=ai-api-svc
+ai-api-svc-x7k2d   IPv4          8000    10.244.0.51,10.244.0.52 + 1   6m
+PS D:\gitops_lab> kubectl get endpointslices ai-api-svc-x7k2d -o yaml | findstr -i "ready"
+      ready: true
+      serving: true
+      terminating: false
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl apply -f ch02/02_zero_downtime/pdb.yaml
+poddisruptionbudget.policy/ai-api-pdb created
+PS D:\gitops_lab> kubectl get pdb ai-api-pdb
+ai-api-pdb   2               N/A               1                     15s
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl set image deployment/ai-api api=ai-api:1.1
+deployment.apps/ai-api image updated
+PS D:\gitops_lab> python ch02/01_strategy/watch_downtime.py
+성공 240회 / 실패 0회
+중단 없음 — 무중단 배포 성공
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl apply -f ch02/03_verify/deploy.yaml --dry-run=client
+deployment.apps/ai-api configured (dry run)
+PS D:\gitops_lab> kubectl apply -f ch02/03_verify/broken.yaml --dry-run=server
+error: error validating "ch02/03_verify/broken.yaml":
+error validating data: ValidationError(Deployment.spec):
+  unknown field "replica" in io.k8s.api.apps.v1.DeploymentSpec
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> minikube image ls | findstr ai-api
+docker.io/library/ai-api:1.1
+PS D:\gitops_lab> kubectl describe node minikube | findstr -A 4 "Allocated"
+Allocated resources:
+  cpu                1150m (28%)   3500m (87%)
+  memory             1442Mi (18%)  4608Mi (58%)
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl rollout status deployment/ai-api --timeout=300s
+Waiting for deployment "ai-api" rollout to finish: 1 out of 3 new replicas have been updated...
+deployment "ai-api" successfully rolled out
+PS D:\gitops_lab> kubectl set image deployment/ai-api api=ai-api:9.99
+deployment.apps/ai-api image updated
+PS D:\gitops_lab> kubectl rollout status deployment/ai-api --timeout=60s
+error: timed out waiting for the condition
+PS D:\gitops_lab> echo $LASTEXITCODE
+1
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl get pods -l app=ai-api
+NAME                      READY   STATUS    RESTARTS      AGE
+ai-api-7f4a2b8c63-4rnqw   1/1     Running   0             2m
+ai-api-7f4a2b8c63-kp2mj   1/1     Running   2 (41s ago)   2m
+PS D:\gitops_lab> kubectl get deployment ai-api
+NAME     READY   UP-TO-DATE   AVAILABLE   AGE
+ai-api   3/3     3            3           12m
+PS D:\gitops_lab> kubectl get events --field-selector type=Warning --sort-by=.lastTimestamp
+41s         Warning   Unhealthy   pod/ai-api-7f4a2b8c63-kp2mj   Liveness probe failed
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl get deployment ai-api -o jsonpath="{.status.readyReplicas}"
+3
+PS D:\gitops_lab> kubectl get pods -l app=ai-api -o jsonpath="{range .items[*]}{.metadata.name}{'\t'}{.status.containerStatuses[0].restartCount}{'\n'}{end}"
+ai-api-7f4a2b8c63-4rnqw    0
+ai-api-7f4a2b8c63-9xtvk    0
+ai-api-7f4a2b8c63-kp2mj    2
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8000/healthz
+200
+PS D:\gitops_lab> curl.exe -s http://127.0.0.1:8000/version
+{"app": "1.1", "model": "v1"}
+PS D:\gitops_lab> curl.exe -s http://127.0.0.1:8000/predict
+{"label": "cat", "score": 0.97, "app": "1.1", "model": "v1"}
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> minikube addons enable metrics-server
+The 'metrics-server' addon is enabled
+PS D:\gitops_lab> kubectl top pods -l app=ai-api
+ai-api-7f4a2b8c63-4rnqw   4m           34Mi
+PS D:\gitops_lab> kubectl top nodes
+minikube   412m         10%    1832Mi          23%
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl top pods -l app=ai-api --no-headers > before.txt
+(배포 수행)
+PS D:\gitops_lab> kubectl top pods -l app=ai-api --no-headers > after.txt
+PS D:\gitops_lab> Get-Content before.txt, after.txt
+ai-api-7f4a2b8c63-4rnqw   4m    34Mi
+ai-api-9c1e5b7d42-tq8mv   5m    38Mi
+ai-api-9c1e5b7d42-zr4jn   5m    39Mi
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab\ch02\03_verify> python verify_deploy.py ai-api http://127.0.0.1:8000 1.1 v1
+[1] rollout 완료   : 통과
+[2] 파드 수 확인   : 통과 (3/3 준비됨)
+[3] 재시작 확인    : 통과 (최대 0회)
+[4] 스모크 테스트  : 통과
+판정: 배포 성공
+PS D:\gitops_lab\ch02\03_verify> python verify_deploy.py ai-api http://127.0.0.1:8000 9.99 v1
+[1] rollout 완료   : 실패
+[2] 파드 수 확인   : 실패 (3/3 준비됨)
+[3] 재시작 확인    : 통과 (최대 0회)
+    버전 불일치 (app=1.1 model=v1)
+[4] 스모크 테스트  : 실패
+판정: 배포 실패 — [1, 2, 4] 단계에서 걸렸다
+조치: kubectl rollout undo deployment/ai-api
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl get rs -l app=ai-api
+ai-api-5f8b2c1a93   3         3         3       4m
+ai-api-7c9d8f6b54   0         0         0       18m
+PS D:\gitops_lab> kubectl get rs ai-api-7c9d8f6b54 -o jsonpath="{.spec.template.spec.containers[0].image}"
+ai-api:1.0
+PS D:\gitops_lab> kubectl get rs ai-api-5f8b2c1a93 -o jsonpath="{..image}"
+ai-api:1.1
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl rollout history deployment/ai-api
+REVISION  CHANGE-CAUSE
+1         v1.0 - 최초 배포
+2         v1.1 - 응답에 model 필드 추가
+3         v1.2 - 추론 배치 처리 도입
+PS D:\gitops_lab> kubectl rollout history deployment/ai-api --revision=2
+deployment.apps/ai-api with revision #2
+Pod Template:
+    Image:      ai-api:1.1
+PS D:\gitops_lab> kubectl annotate deployment/ai-api kubernetes.io/change-cause="v1.2 - 추론 배치 처리 도입" --overwrite
+deployment.apps/ai-api annotated
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl get deployment ai-api -o jsonpath="{.spec.template.spec.containers[0].image}"
+ai-api:1.2
+PS D:\gitops_lab> kubectl rollout undo deployment/ai-api
+deployment.apps/ai-api rolled back
+PS D:\gitops_lab> kubectl rollout history deployment/ai-api
+REVISION  CHANGE-CAUSE
+1         v1.0 - 최초 배포
+3         v1.2 - 추론 배치 처리 도입
+4         v1.1 - 응답에 model 필드 추가
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl rollout undo deployment/ai-api --to-revision=1
+deployment.apps/ai-api rolled back
+PS D:\gitops_lab> kubectl get deployment ai-api -o jsonpath="{.spec.template.spec.containers[0].image}"
+ai-api:1.0
+PS D:\gitops_lab> kubectl rollout undo deployment/ai-api --to-revision=2
+error: unable to find specified revision 2 in history
+PS D:\gitops_lab> echo $LASTEXITCODE
+1
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl get pods -l app=ai-api
+ai-api-7c9d8f6b54-b4nzx   0/1     ErrImageNeverPull   0          22s
+ai-api-5f8b2c1a93-dk9rt   1/1     Running             0          9m
+PS D:\gitops_lab> kubectl describe pod ai-api-7c9d8f6b54-b4nzx | findstr -i image
+    Image:          ai-api:1.0
+  Warning  ErrImageNeverPull  22s  kubelet
+    Container image "ai-api:1.0" is not present with pull policy of Never
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl set image deployment/ai-api api=ai-api:1.0
+deployment.apps/ai-api image updated
+PS D:\gitops_lab> kubectl annotate deployment/ai-api kubernetes.io/change-cause="긴급 롤백 - 1.2 장애" --overwrite
+deployment.apps/ai-api annotated
+PS D:\gitops_lab> kubectl rollout status deployment/ai-api --timeout=300s
+deployment "ai-api" successfully rolled out
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> git log --oneline -3
+a3f91c7 (HEAD -> main) deploy: ai-api 1.2 배포
+8d2e4b1 deploy: ai-api 1.1 배포
+PS D:\gitops_lab> git revert --no-edit a3f91c7
+[main 5c8a2f3] Revert "deploy: ai-api 1.2 배포"
+PS D:\gitops_lab> git push origin main
+   a3f91c7..5c8a2f3  main -> main
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab\ch02\04_rollback> python rollback.py ai-api
+[1/4] 현재 상태를 기록한다
+  현재 이미지: ai-api:1.2
+  REVISION  CHANGE-CAUSE
+  3         v1.2 - 추론 배치 처리 도입
+[2/4] 롤백을 실행한다
+  deployment.apps/ai-api rolled back
+[3/4] 교체가 끝나기를 기다린다
+  deployment "ai-api" successfully rolled out
+[4/4] 결과를 확인한다
+  파드 3개 중 3개 준비됨, 재시작 합계 0회
+  되돌린 이미지: ai-api:1.1
+롤백 완료 — 14.3초 걸렸다
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl apply -f ch02/04_rollback/migrate-job.yaml
+job.batch/db-migrate-v12-expand created
+PS D:\gitops_lab> kubectl wait --for=condition=complete job/db-migrate-v12-expand --timeout=300s
+job.batch/db-migrate-v12-expand condition met
+PS D:\gitops_lab> kubectl logs job/db-migrate-v12-expand
+[migrate] ALTER TABLE users ADD COLUMN user_tier VARCHAR(16) DEFAULT basic
+[migrate] 완료 — 0.42초
+PS D:\gitops_lab> kubectl get jobs
+db-migrate-v12-expand   1/1           3s         48s
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl apply -f ch02/05_model/version-env.yaml
+deployment.apps/ai-api created
+PS D:\gitops_lab> kubectl get pods -l model-version=v7
+ai-api-6c4b9f7d82-7mxqz   1/1     Running   0          38s
+PS D:\gitops_lab> curl.exe -s http://127.0.0.1:8000/version
+{"app": "1.4", "model": "v7"}
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl get pods -l app=ai-api
+ai-api-8d5c2e4a71-j7vqw   0/1     Init:0/1   0          14s
+PS D:\gitops_lab> kubectl logs ai-api-8d5c2e4a71-j7vqw -c fetch-model
+모델 내려받기 시작: http://model-store.default.svc.cluster.local/resnet-v7.onnx
+-rw-r--r--    1 curl     curl      102.4M Dec  2 09:14 /models/model.onnx
+PS D:\gitops_lab> kubectl get pods -l app=ai-api
+ai-api-8d5c2e4a71-j7vqw   1/1     Running   0          2m
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl set env deployment/ai-api MODEL_VERSION=v8 MODEL_URL=http://model-store.default.svc.cluster.local/resnet-v8.onnx
+deployment.apps/ai-api env updated
+PS D:\gitops_lab> kubectl annotate deployment/ai-api kubernetes.io/change-cause="모델 v7 -> v8 교체 (코드 1.4 유지)" --overwrite
+PS D:\gitops_lab> kubectl rollout status deployment/ai-api --timeout=600s
+deployment "ai-api" successfully rolled out
+PS D:\gitops_lab> curl.exe -s http://127.0.0.1:8000/version
+{"app": "1.4", "model": "v8"}
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl logs ai-api-6c4b9f7d82-7mxqz
+[server] 포트 8000 에서 대기 중
+[model] 적재 시작 version=v8
+[model] 적재 완료 — 요청 받기 시작
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> python ch02/05_model/ab_compare.py --demo
+지표               A군(현재)       B군(신규)        배율  판정
+정확도               0.912        0.938    1.03배  B 우세
+p95 지연              180          320    1.78배  기준 초과
+오류율               0.003        0.004    1.33배  기준 초과
+메모리                1126         2458    2.18배  기준 초과
+기준을 초과한 지표가 3개다 — 승격하지 않는다
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> python ch02/05_model/model_smoke.py http://127.0.0.1:8000
+골든 셋 8건 중 5건 정답 (정답률 62.5%)
+p95 응답 시간 486.1ms
+  틀림: bird_01.jpg  기대=bird  실제=cat
+  틀림: bird_02.jpg  기대=bird  실제=cat
+  틀림: dog_03.jpg  기대=dog  실제=cat
+정답률이 기준 85% 에 못 미친다
+모델 검증 실패 — 이전 모델로 되돌린다
+
+[터미널(명령 프롬프트)]
+PS D:\gitops_lab> kubectl rollout history deployment/ai-api
+REVISION  CHANGE-CAUSE
+4         코드 1.4 배포 (모델 v7)
+5         모델 v7 -> v8 교체 (코드 1.4 유지)
+PS D:\gitops_lab> kubectl rollout undo deployment/ai-api
+deployment.apps/ai-api rolled back
+PS D:\gitops_lab> curl.exe -s http://127.0.0.1:8000/version
+{"app": "1.4", "model": "v7"}
+PS D:\gitops_lab> python ch02/05_model/model_smoke.py http://127.0.0.1:8000
+골든 셋 8건 중 8건 정답 (정답률 100.0%)
+p95 응답 시간 308.7ms
+모델 검증 통과
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> kubectl apply --dry-run=client -f ai-api-config\base\
+deployment.apps/ai-api created (dry run)
+service/ai-api created (dry run)
+configmap/ai-api-config created (dry run)
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops\ai-api-config> git init
+Initialized empty Git repository in D:/ai_gitops/ai-api-config/.git/
+PS D:\ai_gitops\ai-api-config> git add .
+PS D:\ai_gitops\ai-api-config> git commit -m "base 매니페스트 추가"
+[main (root-commit) a7f3c1e] base 매니페스트 추가
+ 4 files changed, 78 insertions(+)
+PS D:\ai_gitops\ai-api-config> git remote add origin https://github.com/myname/ai-api-config.git
+PS D:\ai_gitops\ai-api-config> git push -u origin main
+ * [new branch]      main -> main
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops\ai-api-config> kustomize build overlays/dev
+apiVersion: v1
+data:
+  LOG_LEVEL: debug
+kind: ConfigMap
+metadata:
+  name: dev-ai-api-config
+  namespace: ai-dev
+---
+   ...(이하 생략)
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> helm template ai-prod ./ai-api-chart -f ./ai-api-chart/values-prod.yaml
+---
+# Source: ai-api/templates/configmap.yaml
+kind: ConfigMap
+metadata:
+  name: ai-prod-ai-api-config
+data:
+  LOG_LEVEL: "warn"
+   ...(이하 생략)
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> argocd app diff ai-api-dev
+===== apps/Deployment ai-dev/dev-ai-api ======
+21c21
+<   replicas: 3
+---
+>   replicas: 5
+===== /ConfigMap ai-dev/dev-ai-api-config ======
+8c8
+<   LOG_LEVEL: debug
+   ...(이하 생략)
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> minikube status
+minikube
+host: Running
+kubelet: Running
+apiserver: Running
+
+PS D:\ai_gitops> kubectl get nodes
+NAME       STATUS   ROLES           AGE   VERSION
+minikube   Ready    control-plane   12m   v1.31.0
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> kubectl create namespace argocd
+namespace/argocd created
+
+PS D:\ai_gitops> kubectl get namespace argocd
+NAME     STATUS   AGE
+argocd   Active   3s
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+customresourcedefinition.apiextensions.k8s.io/applications.argoproj.io created
+serviceaccount/argocd-application-controller created
+... (중략) ...
+configmap/argocd-cm created
+service/argocd-server created
+   ...(이하 생략)
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> kubectl wait --for=condition=available --timeout=600s deployment --all -n argocd
+deployment.apps/argocd-repo-server condition met
+deployment.apps/argocd-server condition met
+PS D:\ai_gitops> kubectl get pods -n argocd
+NAME                                              READY  STATUS   AGE
+argocd-application-controller-0                   1/1    Running  4m
+argocd-applicationset-controller-6d9f4b7c8-x4k2m  1/1    Running  4m
+argocd-dex-server-7c6d5f9b4-p8n3q                 1/1    Running  4m
+   ...(이하 생략)
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> kubectl port-forward svc/argocd-server -n argocd 8080:443
+Forwarding from 127.0.0.1:8080 -> 8080
+   (새 터미널을 열고)
+PS D:\ai_gitops> $enc = kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}"
+PS D:\ai_gitops> [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($enc))
+R3tW8Kp2mXq9fAb
+PS D:\ai_gitops> argocd login localhost:8080 --username admin --password R3tW8Kp2mXq9fAb --insecure
+'admin:login' logged in successfully
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> argocd repo add https://github.com/myname/ai-api-config.git
+Repository 'https://github.com/myname/ai-api-config.git' added
+
+PS D:\ai_gitops> argocd repo list
+TYPE  REPO                                         STATUS      MESSAGE
+git   https://github.com/myname/ai-api-config.git   Successful
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> argocd repo add https://github.com/myname/ai-api-config.git --username myname --password github_pat_11AB...생략
+Repository 'https://github.com/myname/ai-api-config.git' added
+
+PS D:\ai_gitops> kubectl get secret -n argocd -l argocd.argoproj.io/secret-type=repository
+NAME                TYPE     DATA   AGE
+repo-2847561093     Opaque   4      12s
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> ssh-keygen -t ed25519 -f argocd-key -N ''
+Your identification has been saved in argocd-key
+Your public key has been saved in argocd-key.pub
+
+PS D:\ai_gitops> argocd repo add git@github.com:myname/ai-api-config.git --ssh-private-key-path argocd-key
+Repository 'git@github.com:myname/ai-api-config.git' added
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> kubectl logs -n argocd deployment/argocd-repo-server --tail=10
+time="2025-12-02T05:12:44Z" level=error msg="finished unary call" error="rpc error: code = Unknown desc = authentication required"
+time="2025-12-02T05:13:01Z" level=error msg="`git fetch origin` failed exit status 128: fatal: could not read Username"
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> argocd app get ai-api-dev --hard-refresh
+Name:               argocd/ai-api-dev
+Repo:               https://github.com/myname/ai-api-config.git
+Target:             main
+Path:               overlays/dev
+Sync Policy:        Automated (Prune)
+Sync Status:        Synced to main (a7f3c1e)
+Health Status:      Healthy
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> kubectl apply -n argocd -f ai-api-config\argocd\app-dev.yaml
+application.argoproj.io/ai-api-dev created
+PS D:\ai_gitops> kubectl get applications -n argocd
+NAME         SYNC STATUS   HEALTH STATUS
+ai-api-dev   OutOfSync     Missing
+   (몇 초 뒤 다시 조회하면)
+ai-api-dev   Synced        Progressing
+   (다시 몇 초 뒤)
+ai-api-dev   Synced        Healthy
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> kubectl get all -n ai-dev
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/dev-ai-api-7d9f6c8b5-x2k4m    1/1     Running   0          52s
+
+NAME                 TYPE        CLUSTER-IP     PORT(S)   AGE
+service/dev-ai-api   ClusterIP   10.102.44.17   80/TCP    52s
+
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/dev-ai-api   1/1     1            1           52s
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> argocd app create ai-api-stg --repo https://github.com/myname/ai-api-config.git --path overlays/stg --dest-server https://kubernetes.default.svc --dest-namespace ai-stg --sync-policy automated --auto-prune --self-heal --sync-option CreateNamespace=true
+application 'ai-api-stg' created
+PS D:\ai_gitops> argocd app list
+NAME                CLUSTER     NAMESPACE  STATUS  HEALTH
+argocd/ai-api-dev   in-cluster  ai-dev     Synced  Healthy
+argocd/ai-api-stg   in-cluster  ai-stg     Synced  Healthy
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> argocd app set ai-api-stg --sync-policy none
+application 'ai-api-stg' updated
+
+PS D:\ai_gitops> argocd app get ai-api-stg | Select-String "Sync Policy"
+Sync Policy:        Manual
+
+PS D:\ai_gitops> argocd app set ai-api-stg --sync-policy automated --auto-prune --self-heal
+application 'ai-api-stg' updated
+
+[터미널(명령 프롬프트)]
+   (overlays/dev/patch-replicas.yaml 의 replicas를 1에서 3으로 고친다)
+PS D:\ai_gitops\ai-api-config> git commit -am "dev Pod를 3개로 늘림"
+[main b2d9e04] dev Pod를 3개로 늘림
+PS D:\ai_gitops\ai-api-config> git push
+   a7f3c1e..b2d9e04  main -> main
+PS D:\ai_gitops> argocd app get ai-api-dev --refresh
+Sync Status:        Synced to main (b2d9e04)
+Health Status:      Progressing
+GROUP  KIND        NAMESPACE  NAME         STATUS  HEALTH
+apps   Deployment  ai-dev     dev-ai-api   Synced  Progressing
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> kubectl scale deployment dev-ai-api -n ai-dev --replicas=5
+deployment.apps/dev-ai-api scaled
+PS D:\ai_gitops> kubectl get pods -n ai-dev
+NAME                          READY   STATUS              AGE
+dev-ai-api-7d9f6c8b5-x2k4m    1/1     Running             14m
+dev-ai-api-7d9f6c8b5-j4h2d    0/1     ContainerCreating   2s
+dev-ai-api-7d9f6c8b5-n9b6c    0/1     ContainerCreating   2s
+   (10초쯤 기다린 뒤)
+dev-ai-api-7d9f6c8b5-j4h2d    1/1     Terminating   12s
+dev-ai-api-7d9f6c8b5-n9b6c    1/1     Terminating   12s
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> argocd app diff ai-api-stg
+===== apps/Deployment ai-stg/stg-ai-api ======
+21c21
+<   replicas: 3
+---
+>   replicas: 2
+PS D:\ai_gitops> argocd app sync ai-api-stg
+TIMESTAMP            GROUP  KIND        NAME        STATUS
+2025-12-02T14:52:03  apps   Deployment  stg-ai-api  Synced
+Phase:              Succeeded
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> argocd app get ai-api-dev
+Name:               argocd/ai-api-dev
+Repo:               https://github.com/myname/ai-api-config.git
+Target:             main
+Path:               overlays/dev
+SyncWindow:         Sync Allowed
+Sync Policy:        Automated (Prune)
+Sync Status:        Synced to main (b2d9e04)
+Health Status:      Healthy
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> argocd app get ai-api-dev
+Sync Status:        Synced to main (c9d4e71)
+Health Status:      Degraded
+PS D:\ai_gitops> kubectl get pods -n ai-dev
+NAME                         READY  STATUS             RESTARTS  AGE
+dev-ai-api-8c7f5d6a4-q3w5e   0/1    ImagePullBackOff   0         2m
+PS D:\ai_gitops> kubectl describe pod dev-ai-api-8c7f5d6a4-q3w5e -n ai-dev
+Events:
+  Normal   Pulling  2m  Pulling image "ai-api:1.0.0-devv"
+  Warning  Failed   2m  Failed to pull image: not found
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops\ai-api-config> kustomize build overlays/dev | kubectl apply --dry-run=server -f -
+configmap/dev-ai-api-config configured (server dry run)
+service/dev-ai-api configured (server dry run)
+deployment.apps/dev-ai-api configured (server dry run)
+PS D:\ai_gitops\ai-api-config> kustomize build overlays/dev | Select-String "initContainers|startupProbe|failureThreshold"
+      initContainers:
+        startupProbe:
+   ...(이하 생략)
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops\ai-api-config> git commit -am "AI 추론 API 구성 보완"
+[main d4e8a12] AI 추론 API 구성 보완
+PS D:\ai_gitops\ai-api-config> git push
+   b2d9e04..d4e8a12  main -> main
+PS D:\ai_gitops> kubectl get pods -n ai-dev -w
+NAME                         READY  STATUS            RESTARTS  AGE
+dev-ai-api-6b4c8d7f9-r2t5y   0/1    Init:0/1          0         5s
+dev-ai-api-6b4c8d7f9-r2t5y   0/1    PodInitializing   0         18s
+dev-ai-api-6b4c8d7f9-r2t5y   0/1    Running           0         22s
+dev-ai-api-6b4c8d7f9-r2t5y   1/1    Running           0         41s
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops\ai-api-config> helm template ai-dev ./ai-api-chart -f ./ai-api-chart/values-dev.yaml | Select-String "replicas:|MODEL_NAME|failureThreshold"
+  MODEL_NAME: "sentiment-tiny"
+  replicas: 1
+            failureThreshold: 30
+PS D:\ai_gitops\ai-api-config> helm template ai-prod ./ai-api-chart -f ./ai-api-chart/values-prod.yaml | Select-String "replicas:|MODEL_NAME"
+  MODEL_NAME: "sentiment-large"
+  replicas: 4
+            failureThreshold: 60
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> kubectl apply -n argocd -f ai-api-config\argocd\app-prod-helm.yaml
+application.argoproj.io/ai-api-prod-helm created
+PS D:\ai_gitops> argocd app sync ai-api-prod-helm
+TIMESTAMP            GROUP  KIND        NAME                   STATUS
+2025-12-02T15:40:11         Namespace   ai-prod-helm           Synced
+2025-12-02T15:40:13         ConfigMap   ai-prod-ai-api-config  Synced
+2025-12-02T15:40:14         Service     ai-prod-ai-api         Synced
+2025-12-02T15:40:15  apps   Deployment  ai-prod-ai-api         Synced
+Phase:              Succeeded
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops\ai-api-config> git switch -c promote/1.3.0-to-prod
+Switched to a new branch 'promote/1.3.0-to-prod'
+PS ...\overlays\prod> kustomize edit set image ghcr.io/example/ai-api=ghcr.io/example/ai-api:1.3.0
+PS D:\ai_gitops\ai-api-config> git diff
+-    newTag: "1.2.0"
++    newTag: "1.3.0"
+PS D:\ai_gitops\ai-api-config> git commit -am "운영 1.3.0 승격"
+PS D:\ai_gitops\ai-api-config> git push -u origin promote/1.3.0-to-prod
+remote: Create a pull request for this branch on GitHub:
+remote:   https://github.com/myname/ai-api-config/pull/new/...
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> argocd app wait ai-api-dev --health --timeout 300
+TIMESTAMP            GROUP  KIND        NAME        STATUS  HEALTH
+2025-12-02T16:02:11  apps   Deployment  dev-ai-api  Synced  Progressing
+2025-12-02T16:02:48  apps   Deployment  dev-ai-api  Synced  Healthy
+
+Sync Status:        Synced to main (e1b7f23)
+Health Status:      Healthy
+
+PS D:\ai_gitops> echo $LASTEXITCODE
+0
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> argocd app history ai-api-prod
+ID  DATE                           REVISION
+3   2025-12-02 10:12:05 +0900 KST  main (a7f3c1e)
+4   2025-12-02 13:44:21 +0900 KST  main (b2d9e04)
+5   2025-12-02 15:08:57 +0900 KST  main (d4e8a12)
+6   2025-12-02 16:31:14 +0900 KST  main (e1b7f23)
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops\ai-api-config> git log --oneline -2
+b2d9e04 운영 환경 1.3.0 승격
+a7f3c1e dev 환경 Pod를 3개로 늘림
+PS D:\ai_gitops\ai-api-config> git revert b2d9e04 --no-edit
+[main c5a1f88] Revert "운영 환경 1.3.0 승격"
+PS D:\ai_gitops\ai-api-config> git push
+   b2d9e04..c5a1f88  main -> main
+PS D:\ai_gitops> argocd app sync ai-api-prod
+Phase:              Succeeded
+Sync Status:        Synced to main (c5a1f88)
+Health Status:      Healthy
+
+[터미널(명령 프롬프트)]
+PS D:\ai_gitops> argocd app rollback ai-api-prod 5
+TIMESTAMP            GROUP  KIND        NAME         STATUS   HEALTH
+2025-12-02T17:12:40  apps   Deployment  prod-ai-api  Synced   Healthy
+
+Phase:              Succeeded
+
+PS D:\ai_gitops> argocd app get ai-api-prod
+Sync Status:        OutOfSync from main (b2d9e04)
+Health Status:      Healthy
+
+[터미널(명령 프롬프트)]
+   (overlays/dev 의 newTag를 "9.9.9-nope" 로 고치고 커밋·푸시)
+PS D:\ai_gitops> argocd app get ai-api-dev --refresh
+Sync Status:        Synced to main (f3a9c05)
+Health Status:      Degraded
+PS D:\ai_gitops> kubectl get pods -n ai-dev
+NAME                         READY  STATUS             AGE
+dev-ai-api-6b4c8d7f9-r2t5y   1/1    Running            42m
+dev-ai-api-7a9e2c4b8-k3m7n   0/1    ImagePullBackOff   50s
+PS D:\ai_gitops\ai-api-config> git revert HEAD --no-edit
+[main 2d7b891] Revert "잘못된 태그 적용"
+PS D:\ai_gitops> argocd app wait ai-api-dev --health --timeout 180
+Health Status:      Healthy
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> python ch04\01_basics\check_privilege.py
+주체            자원              점수  사유
+----------------------------------------------------------------------
+ci-deployer   *                6  [위험] 범위가 클러스터 전체, 삭제 또는
+                                  전체 동작 포함, 필요한 이유가 적혀 있지 않음
+cleanup-job   pods             3  [주의] 삭제 또는 전체 동작 포함,
+                                  필요한 이유가 적혀 있지 않음
+ai-api        secrets          2  [양호] 민감 자원에 접근
+viewer        pods             0  [양호] 특이 사항 없음
+
+[터미널(명령 프롬프트)]
+D:\ai_infra\ch04\02_container> docker build -f Dockerfile.basic ^
+  -t ai-api:basic .
+[+] Building 6.2s (8/8) FINISHED
+
+D:\ai_infra\ch04\02_container> docker run --rm ai-api:basic
+user  : root
+uid   : 0
+/etc  : 쓰기 가능
+/app  : 쓰기 가능
+
+[터미널(명령 프롬프트)]
+D:\ai_infra\ch04\02_container> docker run --rm ai-api:basic ^
+  grep CapEff /proc/self/status
+CapEff:	00000000a80425fb
+
+D:\ai_infra\ch04\02_container> docker run --rm --cap-drop=ALL ^
+  ai-api:basic grep CapEff /proc/self/status
+CapEff:	0000000000000000
+
+(같은 조건으로 main.py 를 실행하면 여전히)  /etc : 쓰기 가능
+
+[터미널(명령 프롬프트)]
+D:\ai_infra\ch04\02_container> docker build -t ai-api:secure .
+D:\ai_infra\ch04\02_container> docker run --rm ai-api:secure
+user  : aiapp      uid   : 10001
+/etc  : 쓰기 불가   /app  : 쓰기 가능
+
+D:\ai_infra\ch04\02_container> docker run --rm --read-only ^
+  --tmpfs /tmp:rw,size=64m --cap-drop=ALL ^
+  --security-opt no-new-privileges ai-api:secure
+user  : aiapp      uid   : 10001
+/tmp  : 쓰기 가능   /app  : 쓰기 불가
+
+[터미널(명령 프롬프트)]
+D:\ai_infra\ch04\02_container> docker scout cves ai-api:basic
+    v SBOM of image already cached, 142 packages indexed
+   Target             ai-api:basic
+     vulnerabilities  2C     1H     8M    21L
+
+D:\ai_infra\ch04\02_container> docker scout cves ^
+  --only-severity critical,high ai-api:secure
+   Target             ai-api:secure
+     vulnerabilities  0C     1H     0M     0L
+  HIGH  CVE-2025-XXXXX  libexpat 2.5.0  ->  fixed in 2.6.4
+
+[터미널(명령 프롬프트)]
+D:\ai_infra\ch04\02_container> docker run --rm ^
+  -v /var/run/docker.sock:/var/run/docker.sock ^
+  aquasec/trivy:latest image --severity HIGH,CRITICAL ai-api:secure
+
+ai-api:secure (debian 12.8)   Total: 1 (HIGH: 1, CRITICAL: 0)
+| LIBRARY   | VULNERABILITY  | SEVERITY | INSTALLED | FIXED VERSION |
+| libexpat1 | CVE-2025-XXXXX | HIGH     | 2.5.0-1   | 2.6.4-1       |
+Python (python-pkg)           Total: 0 (HIGH: 0, CRITICAL: 0)
+
+[터미널(명령 프롬프트)]
+D:\ai_infra\ch04\02_container> docker run --rm ^
+  -v /var/run/docker.sock:/var/run/docker.sock -v "%cd%":/out ^
+  aquasec/trivy:latest image -f json -o /out/trivy.json ai-api:secure
+D:\ai_infra\ch04\02_container> python scan_summary.py trivy.json
+[등급별 집계]
+  CRITICAL     0건      HIGH         1건      MEDIUM       6건
+  LOW         14건      UNKNOWN      0건
+[바로 고칠 수 있는 것] 3건
+  libexpat1     CVE-2025-XXXXX    -> 2.6.4-1
+[판정] 통과       (echo %ERRORLEVEL% → 0)
+
+[터미널(명령 프롬프트)]
+D:\ai_infra\ch04\02_container> docker images --digests ai-api
+REPOSITORY  TAG     DIGEST                        IMAGE ID      SIZE
+ai-api      secure  sha256:9f3b1c7d4a2e...8c10   b71e4d92a3f1  142MB
+ai-api      basic   sha256:2a7e5f1b9c08...44de   3c08b1d7e5a9  155MB
+
+D:\ai_infra\ch04\02_container> docker inspect ^
+  --format "{{index .RepoDigests 0}}" ai-api:secure
+ai-api@sha256:9f3b1c7d4a2e...8c10
+
+[터미널(명령 프롬프트)]
+D:\ai_infra\ch04\02_container> cosign generate-key-pair
+Private key written to cosign.key / Public key written to cosign.pub
+
+D:\ai_infra\ch04\02_container> cosign sign --key cosign.key ^
+  localhost:5000/ai-api@sha256:9f3b1c7d4a2e...8c10
+Pushing signature to: localhost:5000/ai-api
+
+D:\ai_infra\ch04\02_container> cosign verify --key cosign.pub ^
+  localhost:5000/ai-api@sha256:9f3b1c7d4a2e...8c10
+  - The signatures were verified against the specified public key
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> kubectl auth whoami
+ATTRIBUTE   VALUE
+Username    minikube-user
+Groups      [system:masters system:authenticated]
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> kubectl apply -f ch04\03_k8s\01-rbac.yaml
+role.rbac.authorization.k8s.io/ai-api-role created
+rolebinding.rbac.authorization.k8s.io/ai-api-binding created
+
+D:\ai_infra> set SA=system:serviceaccount:ai-sec:ai-api-sa
+D:\ai_infra> kubectl auth can-i list secrets --as=%SA% -n ai-sec
+no
+D:\ai_infra> kubectl auth can-i --list --as=%SA% -n ai-sec
+Resources    Non-Resource URLs  Resource Names    Verbs
+configmaps   []                 []                [get list watch]
+pods         []                 []                [get list]
+secrets      []                 [ai-api-secret]   [get]
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> kubectl run probe --image=busybox:1.36 --restart=Never ^
+  -n ai-sec -- sleep 300
+pod/probe created
+
+D:\ai_infra> kubectl exec probe -n ai-sec -- ^
+  ls /var/run/secrets/kubernetes.io/serviceaccount/
+ca.crt
+namespace
+token
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> kubectl apply -f ch04\03_k8s\02-serviceaccount.yaml
+serviceaccount/ai-api-sa created
+serviceaccount/default configured
+D:\ai_infra> kubectl apply -f ch04\03_k8s\03-deployment.yaml
+deployment.apps/ai-api created
+
+D:\ai_infra> kubectl exec deploy/ai-api -n ai-sec -- id
+uid=10001(aiapp) gid=10001(aiapp) groups=10001(aiapp)
+
+D:\ai_infra> kubectl exec deploy/ai-api -n ai-sec -- touch /etc/test
+touch: cannot touch '/etc/test': Read-only file system
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> kubectl apply -f ch04\03_k8s\04-networkpolicy.yaml
+networkpolicy.networking.k8s.io/default-deny-all created
+(그 밖에 allow-dns, allow-ingress-to-api, allow-api-to-model 생성)
+
+D:\ai_infra> kubectl get networkpolicy -n ai-sec
+NAME                    POD-SELECTOR     AGE
+default-deny-all        <none>           20s
+
+D:\ai_infra> kubectl exec tester -n ai-sec -- ^
+  wget -qO- --timeout=5 http://ai-api:8000/health
+wget: download timed out
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> kubectl run bad-pod --image=nginx:1.27 -n ai-sec
+Error from server (Forbidden): pods "bad-pod" is forbidden:
+  violates PodSecurity "restricted:latest":
+  allowPrivilegeEscalation != false, unrestricted capabilities,
+  runAsNonRoot != true, seccompProfile (must set type to
+  "RuntimeDefault")
+
+D:\ai_infra> kubectl run bad-pod --image=nginx:1.27 -n ai-legacy
+Warning: would violate PodSecurity "restricted:latest": ...
+pod/bad-pod created
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> python ch04\04_api\jwt_tool.py
+발급: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1 ...  (길이 245자)
+검증 통과: 주인=u-1024  범위=chat:read chat:write
+
+[실패해야 하는 경우들]
+  권한 부족 차단됨 — 권한 없음: admin:metrics 범위가 필요하다
+  서명 위조 차단됨 — 서명 불일치: 위조되었거나 키가 다르다
+  다른 키 차단됨 — 서명 불일치: 위조되었거나 키가 다르다
+  만료 차단됨 — 만료됨: 다시 발급받아야 한다
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> openssl req -x509 -newkey rsa:2048 -nodes -days 365 ^
+  -keyout tls.key -out tls.crt -subj "/CN=ai.local" ^
+  -addext "subjectAltName=DNS:ai.local"
+writing new private key to 'tls.key'
+
+D:\ai_infra> kubectl create secret tls ai-tls -n ai-sec ^
+  --cert=tls.crt --key=tls.key
+secret/ai-tls created
+
+D:\ai_infra> kubectl get secret ai-tls -n ai-sec
+NAME     TYPE                DATA   AGE
+ai-tls   kubernetes.io/tls   2      5s
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> kubectl apply -f ch04\04_api\ingress-tls.yaml
+ingress.networking.k8s.io/ai-api-ingress created
+D:\ai_infra> kubectl get ingress -n ai-sec
+NAME             CLASS   HOSTS      ADDRESS        PORTS     AGE
+ai-api-ingress   nginx   ai.local   192.168.49.2   80, 443   25s
+
+D:\ai_infra> curl -k -I https://ai.local/health ^
+  --resolve ai.local:443:192.168.49.2
+HTTP/2 200
+x-content-type-options: nosniff
+
+D:\ai_infra> curl -I http://ai.local/health --resolve ...
+HTTP/1.1 308 Permanent Redirect
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> python ch04\04_api\rate_limit.py
+[free 등급 사용자가 8번 연속 호출]
+  1번째: 통과  남은 표 4.0
+  2번째: 통과  남은 표 3.0
+  3번째: 통과  남은 표 2.0
+  4번째: 통과  남은 표 1.0
+  5번째: 통과  남은 표 0.0
+  6번째: 차단 (6.0초 뒤 재시도)  남은 표 0.0
+  7번째: 차단 (6.0초 뒤 재시도)  남은 표 0.0
+  8번째: 차단 (6.0초 뒤 재시도)  남은 표 0.0
+
+[터미널(명령 프롬프트)]
+D:\ai_infra\ch04\04_api> curl -s -X POST http://127.0.0.1:8000/v1/chat ^
+  -H "Authorization: Bearer %TOKEN%" -H "Content-Type: application/json" ^
+  -d "{\"message\": \"안녕하세요\", \"model\": \"small\"}"
+{"request_id":"a3f91c7e","answer":"[small] 질문 5자를 받았다.",
+ "tokens_left":4.0}
+(model 을 large 로 바꾸면) {"detail":"이 모델을 쓸 권한이 없다"}
+(토큰을 bad.token.here 로 바꾸면) {"detail":"인증 실패"}
+
+(서버 쪽 터미널)
+2026-03-02 14:21:08 INFO chat ok id=a3f91c7e user=u-1024 plan=free
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> kubectl create secret generic ai-api-secret -n ai-sec ^
+  --from-literal=JWT_SECRET=k9Xp2vQw7LmR4tYzB8nE1sA6dF3gH0jK ^
+  --from-literal=DB_PASSWORD=P@ssw0rd-rotate-me
+secret/ai-api-secret created
+
+D:\ai_infra> kubectl describe secret ai-api-secret -n ai-sec
+DB_PASSWORD:  20 bytes       JWT_SECRET:   32 bytes
+
+D:\ai_infra> kubectl get secret ai-api-secret -n ai-sec ^
+  -o jsonpath="{.data.JWT_SECRET}"
+azlYcDJ2UXc3TG1SNHRZekI4bkUxc0E2ZEYzZ0gwaks=
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> minikube ssh "sudo tail -n 1 /var/log/kubernetes/audit.log"
+{"kind":"Event","level":"Metadata","verb":"get","user":{"username":
+"system:serviceaccount:ai-sec:ai-api-sa"},"sourceIPs":["10.244.0.17"],
+"objectRef":{"resource":"secrets","namespace":"ai-sec",
+"name":"ai-api-secret"},"responseStatus":{"code":200},
+"requestReceivedTimestamp":"2026-03-02T05:41:12.330Z"}
+
+D:\ai_infra> minikube ssh "sudo grep -c 'pods/exec' ^
+  /var/log/kubernetes/audit.log"
+3
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> python ch04\05_ops\security_check.py ai-sec
+=== 보안 점검 : ai-sec : 2026-03-02 ===
+
+점검 항목                               기준                실제          결과
+------------------------------------------------------------------------------
+ai-api-7d9c5f8b64-k2xqp/api 비루트 실행 true                True          통과
+ai-api-7d9c5f8b64-k2xqp/api 커널기능 제거 ALL                 ALL           통과
+Role ai-api-role 범위                   와일드카드 없음     없음          통과
+NetworkPolicy 개수                      1개 이상            4개           통과
+Secret ai-api-secret 교체               90일 이내           0일 경과      통과
+------------------------------------------------------------------------------
+전체 9건, 통과 9건, 미흡 0건      (echo %ERRORLEVEL% → 0)
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> python ch05\01_cloud\check_cidr.py
+[대역 목록]
+  사내 전산실         10.10.0.0/16       주소 65,536개
+  클라우드 운영        10.20.0.0/16       주소 65,536개
+  클라우드 개발        10.30.0.0/16       주소 65,536개
+  예약 대역          10.40.0.0/16       주소 65,536개
+  연결 구간          172.16.0.0/24      주소 256개
+  잘못된 예          10.20.5.0/24       주소 256개
+
+[겹침 발견] 1건 — 설계를 고쳐야 한다
+  클라우드 운영(10.20.0.0/16) 와 잘못된 예(10.20.5.0/24) 가 겹친다
+
+D:\ai_infra>
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> python ch05\02_sizing\sizing.py
+==============================================
+ 자원 산정서 — ko-chat-13B / A100 80GB
+==============================================
+하루 요청(건)                        320,000
+피크 1시간 요청(건)                   80,000
+피크 RPS(건/초)                        22.22
+동시 처리(건)                         133.33
+모델 가중치(GB)                           26
+한 장 가용량(GB)                          68
+요청당 KV캐시(GB)                      0.938
+한 장 수용(건)                         44.80
+메모리 기준(장)                            3
+초당 출력 토큰(개)                  8,888.89
+처리량 기준(장)                            8
+필요 GPU(장)                               8
+서버 대수(대)                              2
+N+1 발주(대)                               3
+==============================================
+
+D:\ai_infra>
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> python ch05\02_sizing\storage_net.py
+항목                              합계GB  계층
+----------------------------------------------------
+모델 원본(FP16) x3                  78.0  오브젝트
+모델 이전 버전 x6                  156.0  오브젝트
+노드별 모델 캐시 x3                 78.0  로컬SSD
+요청·응답 기록 DB x90               81.0  블록
+애플리케이션 로그 x30               75.0  블록
+학습·평가 데이터셋 x1            1,200.0  공유FS
+일일 전체 백업 x14               1,120.0  오브젝트
+----------------------------------------------------
+오브젝트 소계             1,354 (1.3 TB)
+공유FS 소계               1,200 (1.2 TB)
+블록 소계                   156 (0.2 TB)
+로컬SSD 소계                 78 (0.1 TB)
+합계                      2,788 (2.7 TB)
+여유 30% 포함             3,624 (3.5 TB)
+
+피크 업로드(요청)                1.07 Mbps
+피크 다운로드(응답)              3.20 Mbps
+서비스 합계                      4.27 Mbps
+모델 내려받기(180초)          1183.29 Mbps
+권장 회선(최대 x2)            2366.58 Mbps
+
+D:\ai_infra>
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> python ch05\02_sizing\cost.py
+[온프레미스 내역]
+  장비 감가상각             400만 원
+  전력                       84만 원
+  상면(랙)                   70만 원
+  유지보수                   90만 원
+  운영 인건비               250만 원
+  소계                      894만 원
+
+[클라우드] 고정비 211만 원 / 자동 축소 월 2,970 장시간 (평균 4.1장)
+
+구성                           월 비용   상시 대비
+--------------------------------------------------
+온프레미스 구매               894만 원        -70%
+클라우드 상시 가동          2,976만 원         +0%
+클라우드 자동 축소          1,636만 원        -45%
+자동 축소 + 약정            1,447만 원        -51%
+--------------------------------------------------
+가장 싼 구성: 온프레미스 구매 — 상시 대비 연 24,980만 원 절감
+
+D:\ai_infra>
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> python ch05\03_ops\backup_job.py
+시각          : 2026-12-02T11:49:12+09:00
+파일          : backup-20261202-1149.tar.gz
+크기_바이트   : 8011
+사본_위치     : vault
+무결성        : 일치
+삭제_건수     : 0
+소요_초       : 0.0
+
+D:\ai_infra>
+
+[터미널(명령 프롬프트)]
+# ── 시작 절차 (안쪽부터) ──────────────────────────
+D:\ai_infra> kubectl -n ai-prod scale deploy/postgresql --replicas=1
+deployment.apps/postgresql scaled
+
+D:\ai_infra> kubectl -n ai-prod scale deploy/ai-infer --replicas=6
+deployment.apps/ai-infer scaled
+
+D:\ai_infra> kubectl -n ai-prod scale deploy/ai-api --replicas=4
+deployment.apps/ai-api scaled
+
+D:\ai_infra> kubectl -n ai-prod get pod
+NAME                         READY   STATUS    RESTARTS   AGE
+ai-api-7c9d4f8b6-2xk4m       1/1     Running   0          48s
+ai-infer-6b8c7d95f-9wzk3     1/1     Running   0          3m12s
+ai-infer-6b8c7d95f-lm7q8     1/1     Running   0          3m12s
+postgresql-0                 1/1     Running   0          5m40s
+
+# ── 종료 절차 (바깥쪽부터) ────────────────────────
+D:\ai_infra> kubectl -n ai-prod scale deploy/ai-api --replicas=0
+D:\ai_infra> kubectl -n ai-prod scale deploy/ai-infer --replicas=0
+D:\ai_infra> kubectl -n ai-prod scale deploy/postgresql --replicas=0
+
+[터미널(명령 프롬프트)]
+D:\ai_infra> python ch05\05_docs\make_ops_docs.py
+파일                                       장    절    바이트
+-------------------------------------------------------------
+01_인프라_아키텍처_설계서.md                7    21     1,926
+02_CICD_구성_문서.md                        7    21     1,889
+03_관측성_설계서.md                         7    21     1,846
+04_보안_점검표.md                           7    21     1,953
+05_운영_장애대응_매뉴얼.md                  7    21     1,929
+-------------------------------------------------------------
+합계 5개 문서                              35   105     9,543
+
+D:\ai_infra> type ch05\05_docs\docs\01_인프라_아키텍처_설계서.md
+# 인프라 아키텍처 설계서
+
+| 항목 | 내용 |
+|---|---|
+| 문서 번호 | INF-ARC-001 |
+| 작성일 | 2026-12-02 |
+| 다음 검토일 | 2027-03-02 |
+
+## 목차
+
+1. 개요
+2. 서비스 요구사항
+(이하 생략)
+
+## 1. 개요
+
+### 1.1 문서 목적
+
+- [ ] (여기에 내용을 적는다)
+
+D:\ai_infra>
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> minikube status
+host: Running    kubelet: Running    apiserver: Running
+PS D:\ai_infra> kubectl get ns
+NAME          STATUS   AGE
+kube-system   Active   14d
+monitoring    Active   9d
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> pip install fastapi uvicorn pydantic
+Successfully installed fastapi-0.115.6 uvicorn-0.34.0
+(.venv) PS D:\ai_infra> uvicorn app:app --app-dir ch06/02_deploy/app
+INFO:     Application startup complete.
+(새 터미널)
+PS D:\ai_infra> curl.exe -s http://localhost:8000/health
+{"status":"ok","uptime_sec":42.7}
+PS D:\ai_infra> curl.exe -s -X POST http://localhost:8000/predict `
+>>   -H "Content-Type: application/json" -d "{\"text\":\"최고였어요\"}"
+{"label":"positive","score":3}
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> docker build -t sentiment-api:1.0.0 ch06/02_deploy/app
+[+] Building 48.3s (16/16) FINISHED
+PS D:\ai_infra> docker images sentiment-api
+REPOSITORY      TAG     IMAGE ID       SIZE
+sentiment-api   1.0.0   7f3a1c9e2b84   241MB
+PS D:\ai_infra> docker run --rm -d -p 18000:8000 --name s1 sentiment-api:1.0.0
+PS D:\ai_infra> docker exec s1 whoami
+appuser
+PS D:\ai_infra> docker stop s1
+PS D:\ai_infra> minikube image load sentiment-api:1.0.0
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> kubectl apply -f ch06/02_deploy/k8s/
+namespace/ai-serving created
+configmap/sentiment-config created
+deployment.apps/sentiment-api created
+service/sentiment-svc created
+PS D:\ai_infra> kubectl get pods -n ai-serving
+NAME                             READY   STATUS    RESTARTS   AGE
+sentiment-api-6d94c7f8b5-2xk7p   1/1     Running   0          21s
+sentiment-api-6d94c7f8b5-h8m4q   1/1     Running   0          21s
+sentiment-api-6d94c7f8b5-r5t9w   1/1     Running   0          21s
+PS D:\ai_infra> kubectl get endpoints -n ai-serving sentiment-svc
+sentiment-svc   10.244.0.21:8000,10.244.0.22:8000,10.244.0.23:8000
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> kubectl apply -f ch06/02_deploy/k8s/03-servicemonitor.yaml
+servicemonitor.monitoring.coreos.com/sentiment-sm created
+PS D:\ai_infra> kubectl port-forward -n monitoring `
+>>   svc/kube-prometheus-stack-prometheus 9090:9090
+Forwarding from 127.0.0.1:9090 -> 9090
+(새 터미널)
+PS D:\ai_infra> curl.exe -s "http://localhost:9090/api/v1/query?`
+>> query=sentiment_requests_total"
+{"status":"success","data":{"result":[
+  {"metric":{"pod":"sentiment-api-6d94c7f8b5-2xk7p"},"value":[...,"17"]},
+  {"metric":{"pod":"sentiment-api-6d94c7f8b5-h8m4q"},"value":[...,"14"]}]}}
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch06/02_deploy/ops/status_check.py
+가용 파드               3.00  정상
+요청 처리율             2.47  정상
+오류 비율               0.00  정상
+평균 응답(ms)           0.04  정상
+경고 0건 / 점검 4건
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> kubectl apply -f ch06/02_deploy/k8s/ --dry-run=client
+namespace/ai-serving configured (dry run)
+resourcequota/ai-serving-quota configured (dry run)
+configmap/sentiment-config configured (dry run)
+deployment.apps/sentiment-api configured (dry run)
+service/sentiment-svc configured (dry run)
+poddisruptionbudget.policy/sentiment-pdb configured (dry run)
+
+[터미널(명령 프롬프트)]
+(.venv) PS> pip install locust==2.32.4 prometheus-client==0.21.1
+Successfully installed locust-2.32.4 prometheus-client-0.21.1
+(.venv) PS> locust --version
+locust 2.32.4 from ...\site-packages\locust (Python 3.13.1)
+
+[터미널(명령 프롬프트)]
+(.venv) PS> python ch06/03_perf/ops/collect_metrics.py baseline
+[2026-03-23T14:02:11] 처리율 9.41 건/초  처리중 4 건
+  p50 398ms  p95 612ms  p99 1180ms  오류율 0.00%
+
+[터미널(명령 프롬프트)]
+(터미널 1) PS> kubectl port-forward -n ai-serving svc/vision-svc 8080:80
+(터미널 2)
+(.venv) PS> locust -f ch06/03_perf/load/locustfile.py --headless `
+>>   --host http://localhost:8080 --csv ch06/03_perf/data/run1 `
+>>   --csv-full-history
+Type  Name          # reqs  # fails   Avg   Max    p95   req/s
+POST  /classify        612        0   431   912    648     4.9
+POST  /classify       3184        0   455  1340    702    24.1
+POST  /classify       7420       11   688  3210   1480    45.8
+POST  /classify      11903      342  1621  9870   4120    61.2
+POST  /classify      13655     1208  3344  9999   8760    58.4
+총 요청 15,284건 / 실패 1,561건 (10.21%)
+p50 612ms  p95 3,840ms  처리율 38.44 건/초
+
+[터미널(명령 프롬프트)]
+(.venv) PS> python ch06/03_perf/ops/analyze_load.py
+      5       4.9       648
+     25      24.1       702
+     50      45.8      1480
+    100      61.2      4120
+    150      58.4      8760
+한계 지점 동시 사용자 150 명 (최대 61.2 건/초)
+권장 운영 한도 105 명
+
+[터미널(명령 프롬프트)]
+(.venv) PS> python ch06/03_perf/ops/scenario.py S4 6
+=== S4 응답 지연 주입 ===
+  [10:00:03] p95     612ms  rps   9.40  오류  0.00%
+  $ kubectl set env deployment/vision-api EXTRA_DELAY_MS=1500 -n ai-serving
+   deployment.apps/vision-api env updated
+  [10:01:40] p95    1890ms  rps   8.10  오류  0.00%
+  [10:03:40] p95    2240ms  rps   4.62  오류  1.84%
+  [10:05:40] p95    2310ms  rps   4.55  오류  2.11%
+  $ kubectl set env deployment/vision-api EXTRA_DELAY_MS=0 -n ai-serving
+   deployment.apps/vision-api env updated
+  [10:08:10] p95     980ms  rps   9.02  오류  0.12%
+  [10:09:10] p95     621ms  rps   9.39  오류  0.00%
+
+[터미널(명령 프롬프트)]
+(.venv) PS> python -c "import sys, yaml;
+>> sys.path.insert(0,'ch06/04_aiops/ops'); import collector;
+>> sc=yaml.safe_load(open('ch06/04_aiops/config/scenarios.yaml',
+>> encoding='utf-8'))['scenarios'];
+>> print(collector.Collector().collect(sc))"
+{'SYM-A': 2.0, 'SYM-B': 0.0, 'SYM-C': 0.612, 'SYM-D': 4.0,
+ 'SYM-E': 0.0, 'SYM-F': 9.41}
+
+[터미널(명령 프롬프트)]
+(.venv) PS> python ch06/04_aiops/ops/detector.py
+현재 0.63초 -> 정상  동의 []
+현재 1.10초 -> 이상  동의 ['이동평균', 'Z점수']
+현재 2.40초 -> 이상  동의 ['임계치', '이동평균', 'Z점수']
+
+[터미널(명령 프롬프트)]
+(.venv) PS> python ch06/04_aiops/ops/confirm.py
+1회차 대기 (연속 1/3)
+2회차 대기 (연속 0/3)
+3회차 대기 (연속 1/3)
+4회차 대기 (연속 2/3)
+5회차 연속 3 -> 조치 실행
+6회차 대기 (쿨다운 4초)
+
+[터미널(명령 프롬프트)]
+(터미널 1)
+(.venv) PS> uvicorn alert_relay:app --app-dir ch06/04_aiops/ops --port 8090
+INFO:     Uvicorn running on http://127.0.0.1:8090
+(터미널 2 — 알림 한 건을 보낸다)
+PS> curl.exe -s -X POST http://localhost:8090/alert `
+>>   -H "Content-Type: application/json" -d (Get-Content alert.json -Raw)
+{"ok":true,"sent":false}
+(터미널 1 에 찍힌 내용)
+[경고] vision-api — 2026-03-28T02:14:33
+증상   : SYM-C 응답 지연 / 값 2.40s (평소 0.61s)
+조치   : 복제본 2 -> 3 증설 / 절차서 docs/runbook-vision.md
+
+[터미널(명령 프롬프트)]
+(.venv) PS> python ch06/04_aiops/ops/aiops_main.py --interval 20 --rounds 3
+AIOps 시작 — 주기 20초, 모드 연습(dry-run)
+[02:10:01] #1 SYM-A=2.00 SYM-C=0.61 SYM-D=4.00 / 조치 0건
+[02:10:21] #2 SYM-A=2.00 SYM-C=0.62 SYM-D=5.00 / 조치 0건
+(장애를 주입하고 다시 실행한다)
+(.venv) PS> kubectl set env deployment/vision-api -n ai-serving `
+>>   EXTRA_DELAY_MS=2500
+deployment.apps/vision-api env updated
+  SYM-C 응답 지연 확정 (연속 3회, 동의 ['임계치', '이동평균', 'Z점수'])
+[02:14:42] #13 SYM-C=2.46 ... / 조치 1건
+  SYM-C 확정됐으나 쿨다운 587초 남음
+
+[터미널(명령 프롬프트)]
+(.venv) PS> python ch06/04_aiops/ops/history.py
+최근 7일 장애 2건, 자동 복구 1건 (50.0%)
+증상별: {'SYM-C': 1, 'SYM-B': 1}
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> kubectl create namespace argocd
+namespace/argocd created
+PS D:\ai_infra> kubectl apply -n argocd -f `
+>>   https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+deployment.apps/argocd-server created   ... (생략)
+PS D:\ai_infra> kubectl wait --for=condition=available --timeout=300s `
+>>   deployment/argocd-server -n argocd
+deployment.apps/argocd-server condition met
+PS D:\ai_infra> kubectl -n argocd get secret argocd-initial-admin-secret `
+>>   -o jsonpath="{.data.password}"   # base64 를 풀어 첫 비밀번호를 얻는다
+rT8kQm2xW9pLv4Zc
+
+[터미널(명령 프롬프트)]
+PS> kubectl kustomize ch06/05_integration/k8s/overlays/prod `
+>>   | Select-String -Pattern "kind:|  name:|replicas:" `
+>>   | Select-Object -First 8
+kind: LimitRange
+  name: ai-serving-limits
+kind: ResourceQuota
+  name: ai-serving-quota
+kind: Deployment
+  name: sentiment-api
+  replicas: 3
+kind: Deployment
+
+[터미널(명령 프롬프트)]
+PS> kubectl apply -f ch06/05_integration/argocd/application.yaml
+application.argoproj.io/ai-platform-prod created
+PS> kubectl get application -n argocd
+NAME               SYNC STATUS   HEALTH STATUS
+ai-platform-prod   OutOfSync     Missing
+(약 40초 뒤 다시 확인한다)
+ai-platform-prod   Synced        Healthy
+PS> kubectl get pods -n ai-serving --no-headers | Measure-Object
+Count : 5
+
+[터미널(명령 프롬프트)]
+(.venv) PS> python ch06/05_integration/ops/switch.py status
+현재 blue / blue 3개 / green 3개
+(.venv) PS> python ch06/05_integration/ops/switch.py switch `
+>>   --to green --preview http://localhost:8081
+현재 이용자 요청은 blue 로 간다.
+green 쪽 준비된 파드 3개 (최소 2개)
+미리보기 점검 5/5 성공
+전환 완료 : blue -> green
+(문제가 보여 되돌릴 때)
+(.venv) PS> python ch06/05_integration/ops/switch.py rollback
+되돌리기 green -> blue : 성공
+
+[터미널(명령 프롬프트)]
+(1) 저장소에서 평문 Secret 파일을 지운다
+PS> git rm ch06/02_deploy/k8s/secret.yaml
+(2) 클러스터에 직접 만든다 (저장소를 거치지 않는다)
+PS> kubectl create secret generic sentiment-secret -n ai-serving `
+>>   --from-literal=API_TOKEN="$env:REAL_TOKEN"
+secret/sentiment-secret created
+(3) Argo CD 가 지우지 않도록 표시한다
+PS> kubectl annotate secret sentiment-secret -n ai-serving `
+>>   argocd.argoproj.io/sync-options=Prune=false
+secret/sentiment-secret annotated
+(4) 이미 올라간 적이 있다면 토큰을 즉시 폐기하고 새로 발급받는다
+
+[터미널(명령 프롬프트)]
+(S-05 확인 — 정책이 걸려 있는가)
+PS> kubectl get networkpolicy -n ai-serving --no-headers
+default-deny-all           <none>           2d
+allow-dns                  <none>           2d
+allow-ingress-and-scrape   tier=serving     2d
+(S-07 확인 — 권한이 최소인가)
+PS> kubectl auth can-i delete namespace `
+>>   --as=system:serviceaccount:ops:aiops-recovery -n ai-serving
+no
+PS> kubectl auth can-i patch deployments `
+>>   --as=system:serviceaccount:ops:aiops-recovery -n ai-serving
+yes
+
+[터미널(명령 프롬프트)]
+(.venv) PS> python ch06/05_integration/ops/daily_ops.py
+ AI 플랫폼 일일 점검  2026-04-06 09:12
+1. 파드 상태      [O] 파드 6개 모두 정상
+2. 배포 동기화    [O] ai-platform-prod Synced / Healthy
+3. 응답시간(p95)과 오류율
+  [O] sentiment 38ms (목표 400ms) 오류 0.00%
+  [O] vision 612ms (목표 1200ms) 오류 0.12%
+  [X] summary 34200ms (목표 30000ms) 오류 0.00%
+ 판정 : 확인 필요 1건 — 절차서를 따른다
+

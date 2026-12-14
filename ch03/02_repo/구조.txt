@@ -1,0 +1,9 @@
+ai-api-config/
+├── base/            공통 매니페스트 + kustomization.yaml
+├── overlays/        환경별 차이만 모아 둔 곳
+│   ├── dev/
+│   ├── stg/
+│   └── prod/
+├── ai-api-chart/    Helm 차트 (뒤에서 만든다)
+├── argocd/          Application 정의
+└── README.md

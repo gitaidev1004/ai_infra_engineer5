@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: sentiment-sm
+  namespace: monitoring      # Prometheus 와 같은 구역에 둔다
+  labels:
+    release: kube-prometheus-stack   # 이 라벨이 있어야 집어 간다
+spec:
+  namespaceSelector:
+    matchNames: ["ai-serving"]
+  selector:
+    matchLabels:
+      app: sentiment-api     # Service 의 라벨과 정확히 같아야 한다
+  endpoints:
+    - { port: http, path: /metrics, interval: 15s, scrapeTimeout: 5s }

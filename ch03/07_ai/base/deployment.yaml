@@ -1,0 +1,70 @@
+# AI 추론 API — 모델 적재 시간과 자원 사용을 고려한 구성
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-api
+  labels:
+    app: ai-api
+spec:
+  replicas: 1
+  # 배포할 때 한 번에 바꿀 Pod 수를 정한다
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: ai-api
+  template:
+    metadata:
+      labels:
+        app: ai-api
+    spec:
+      terminationGracePeriodSeconds: 60
+      volumes:
+        - name: model-cache
+          emptyDir:
+            sizeLimit: 2Gi
+      initContainers:
+        - name: model-downloader
+          image: curlimages/curl:8.11.0
+          command: ["sh", "-c", "curl -sfL $MODEL_URL -o /models/model.bin"]
+          envFrom:
+            - configMapRef:
+                name: ai-api-config
+          volumeMounts:
+            - name: model-cache
+              mountPath: /models
+      containers:
+        - name: ai-api
+          image: ghcr.io/example/ai-api:1.0.0
+          ports:
+            - containerPort: 8000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: ai-api-config
+          volumeMounts:
+            - name: model-cache
+              mountPath: /models
+              readOnly: true
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+          # 모델이 다 올라올 때까지 기다려 준다 (최대 5분)
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          # 내리기 전에 잠시 기다려 새 요청을 받지 않게 한다
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "sleep 10"]

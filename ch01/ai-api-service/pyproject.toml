@@ -1,0 +1,18 @@
+[project]
+name = "ai-api-service"
+version = "1.0.0"
+requires-python = ">=3.13"
+
+[tool.ruff]
+line-length = 100                              # 한 줄 최대 길이
+exclude = [".venv", "__pycache__", ".git"]     # 검사 제외 폴더
+
+[tool.ruff.lint]
+# 적용할 규칙 묶음
+#   E,W = 형식(PEP 8)   F = 논리 오류   I = import 정렬
+#   B   = 흔한 실수     UP = 옛 문법 현대화
+select = ["E", "W", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]           # 시험 파일을 찾을 위치
+addopts = "-v --tb=short"       # 항상 붙일 옵션

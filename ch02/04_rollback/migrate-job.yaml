@@ -1,0 +1,21 @@
+# 데이터베이스 마이그레이션 전용 Job
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migrate-v12-expand
+spec:
+  backoffLimit: 2                 # 실패하면 2번까지만 재시도
+  ttlSecondsAfterFinished: 3600   # 끝나고 1시간 뒤 자동 정리
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: ai-api:1.2
+          imagePullPolicy: IfNotPresent
+          command: ["python", "/app/migrate.py", "expand"]
+          env:
+            - {name: DB_HOST, value: "postgres.default.svc.cluster.local"}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits:   {cpu: 500m, memory: 256Mi}

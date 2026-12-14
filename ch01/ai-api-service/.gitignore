@@ -1,0 +1,21 @@
+# 파이썬이 만드는 임시 파일
+__pycache__/
+*.py[cod]
+
+.venv/              # 가상환경 폴더
+
+# 시험 도구가 만드는 파일
+.pytest_cache/
+report.xml
+
+# 비밀 값이 들어 있는 파일 (절대 올리지 않는다)
+.env
+*.pem
+kubeconfig
+
+# 모델 파일 (용량이 커서 따로 보관한다)
+models/
+*.safetensors
+
+# 편집기 설정
+.vscode/

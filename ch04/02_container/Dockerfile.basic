@@ -1,0 +1,8 @@
+# 보안 설정이 없는 흔한 Dockerfile — 비교용이다
+FROM python:3.13-slim
+
+WORKDIR /app
+COPY app/ /app/
+
+# USER 지시가 없다 → 루트로 실행된다
+CMD ["python", "main.py"]

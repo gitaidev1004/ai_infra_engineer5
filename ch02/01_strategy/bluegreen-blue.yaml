@@ -1,0 +1,16 @@
+# Blue 환경 — recreate.yaml 에서 이름과 라벨만 바꾼 것
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-api-blue
+  labels: {app: ai-api, color: blue}
+spec:
+  replicas: 4
+  selector:
+    matchLabels: {app: ai-api, color: blue}   # 파란 쪽만 돌본다
+  template:
+    metadata:
+      labels: {app: ai-api, color: blue, version: "1.0"}
+    spec:
+      containers:
+        - {name: api, image: "ai-api:1.0", imagePullPolicy: IfNotPresent}
